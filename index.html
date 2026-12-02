@@ -426,6 +426,69 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .login .err{color:var(--loss);font-size:13px;min-height:18px}
 .login .btn{width:100%;padding:12px 16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* conti (v1.8) */
+.accsel{position:relative;margin-top:8px}
+.accbtn{width:100%;display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:8px 10px;cursor:pointer;text-align:left}
+.accbtn:hover{border-color:var(--line2)}
+.adot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.accbtn .an{flex:1;min-width:0;font-weight:600;font-size:13px;line-height:1.3}
+.accbtn .an small,.accit small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.accmenu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:5px;box-shadow:var(--shadow);z-index:60;max-height:70vh;overflow-y:auto}
+.accit{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;text-align:left;font-size:13px;line-height:1.3;font-weight:600}
+.accit:hover{background:var(--surface2)}
+.accit.on{background:var(--acc-soft)}
+.accit>span{min-width:0}
+.accit.manage{color:var(--acc);border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
+.acch{font-size:11.5px;font-weight:600;color:var(--faint);padding:8px 8px 2px}
+#limBox .card{margin-bottom:14px}
+#limBox h3{flex-wrap:wrap;justify-content:flex-start;column-gap:14px}
+#limBox h3 small{margin-left:auto}
+.limgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 24px}
+.limrow .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13.5px}
+.limrow .hd b{font-weight:600}
+.limrow .hd span{color:var(--mut);white-space:nowrap;font-size:12.5px}
+.ltrack{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:7px 0 5px}
+.ltrack i{display:block;height:100%;border-radius:9px}
+.limrow .ft{font-size:12.5px;color:var(--mut)}
+.limrow .ft b{color:var(--fg)}
+.acclist{display:grid;gap:8px}
+.accrow{align-items:center}
+.accrow .an{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.accrow .an b{display:inline}
+.accrow .an .pill{margin:0}
+.accrow .an .d{flex-basis:100%}
+.accrow .ares{display:flex;align-items:center;gap:8px;flex:none}
+.accrow .av{text-align:right}
+.accrow .av b{display:block;font-size:14px;white-space:nowrap}
+.accrow .av small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.accov{width:120px;padding:6px 9px;font-size:16px;text-align:right}
+.accset{margin-bottom:14px}
+.accsetg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px 26px}
+.arow{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.arow:hover{border-color:var(--line2)}
+.arow.on{border-color:var(--acc);background:var(--acc-soft)}
+.arow.arch{opacity:.6}
+.arow .nm{flex:1;min-width:0;font-weight:600;line-height:1.3}
+.arow .nm small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.arow .st{font-size:12px;color:var(--mut);white-space:nowrap}
+.acced .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.acced .fg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.acced h4{font-size:13px;font-weight:700;margin:16px 0 10px}
+.accacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.accv{display:flex;flex-wrap:wrap;gap:6px}
+.accv .pill{font-size:12.5px;padding:4px 10px;gap:6px;color:var(--fg)}
+@media (max-width:900px){
+ .mobiletop{flex-wrap:wrap}
+ .accsel-m{flex:1 0 100%;margin:0}
+ .accsel-m .accmenu{bottom:auto;top:calc(100% + 6px)}
+ .accsetg{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+ .acced .fg.three{grid-template-columns:minmax(0,1fr)}
+ .accrow{flex-wrap:wrap}
+ .accrow .ares{flex-basis:100%;justify-content:flex-end;padding-left:34px}
+}
 </style>
 
 <div class="login" id="login" hidden>
@@ -450,6 +513,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   <button class="nav" data-p="impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Impostazioni</button>
   <div class="grow"></div>
   <div class="modesw"><button data-m="live">Live</button><button data-m="bt">Backtest</button></div>
+  <div class="accsel" hidden></div>
   <div class="syncpill" data-s="local"><b></b><span class="synctxt">Avvio…</span></div>
  </aside>
 
@@ -457,6 +521,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   <div class="mobiletop">
    <div class="brand"><i class="logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#161D2E"/><g fill="#E8ECF4"><rect x="24" y="28" width="9" height="40" rx="2"/><rect x="24" y="28" width="26" height="8" rx="2"/><rect x="24" y="44" width="21" height="8" rx="2"/><rect x="24" y="60" width="26" height="8" rx="2"/></g><polyline points="54,66 63,54 71,59 82,36" fill="none" stroke="#5FCF9F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Edge</div>
    <div class="modesw" style="flex:0 1 190px"><button data-m="live">Live</button><button data-m="bt">Backtest</button></div>
+   <div class="accsel accsel-m" hidden></div>
   </div>
   <header class="top">
    <div>
@@ -482,6 +547,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   <section class="page" id="p-dashboard">
    <div id="dayBox"></div>
    <div id="goalBox"></div>
+   <div id="limBox"></div>
    <div class="grid kpis" id="kpis"></div>
    <div class="grid two">
     <div class="card"><h3>Equity <small id="eqInfo"></small></h3><div class="chartbox"><canvas id="cEq"></canvas></div></div>
@@ -554,9 +620,16 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   <section class="page" id="p-review" hidden><div id="weeks"></div></section>
 
   <section class="page" id="p-impostazioni" hidden>
+   <div class="card accset" id="accSet">
+    <h3>Conti <small id="accCount"></small></h3>
+    <div class="accsetg">
+     <div><div class="list" id="accList"></div><div class="accacts"><button class="btn" id="accAdd">+ Aggiungi conto</button></div><div class="hint" id="accHint"></div></div>
+     <div class="acced" id="accEd"></div>
+    </div>
+   </div>
    <div class="grid cards3">
     <div class="card">
-     <h3>Conto <small id="setModeLbl"></small></h3>
+     <h3>Conto principale <small id="setModeLbl"></small></h3>
      <div class="fg" style="grid-template-columns:1fr 1fr">
       <div><label class="l" for="sCap">Capitale iniziale</label><input id="sCap" inputmode="decimal"></div>
       <div><label class="l" for="sCcy">Valuta del conto</label><select id="sCcy"><option>€</option><option>$</option><option>£</option></select></div>
@@ -649,6 +722,12 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
     <div><label class="l" for="f_sl">Stop loss</label><input id="f_sl" data-f="sl" data-n="1" inputmode="decimal" class="mono"></div>
    </div>
    <div class="sub2" style="margin-top:14px">Come sei entrato</div><div class="chips" data-chips="entryType"></div>
+  </div>
+
+  <div class="sec" id="accSec" hidden>
+   <h4>Su quali conti <small>il trade si salva una volta sola</small></h4>
+   <div class="acclist" id="accBox"></div>
+   <div class="hint">Lotti e profitto del form sono del "conto del form". Per gli altri conti il risultato si calcola da R × rischio del conto; con la matita lo correggi a mano.</div>
   </div>
 
   <div class="sec">
@@ -780,8 +859,8 @@ const LKEY='edgejournal_v3_docs';
 const S={docs:{},mode:lsGet('ej3_mode')==='bt'?'bt':'live',page:'dashboard',col:null,assets:null,dl:null,sync:'local',calDate:new Date(),charts:{},statusF:'',firstData:false,offeredLocal:false};
 
 /* ---------- dati ---------- */
-const trades=(m=S.mode)=>Object.entries(S.docs).filter(([,v])=>v&&v.type==='trade'&&v.mode===m).map(([k,v])=>({...v,id:k,mis:normMis(v.mis)}));
-const settings=(m=S.mode)=>({...DEF,...(S.docs['set_'+m]||{})});
+const rawTrades=(m=S.mode)=>Object.entries(S.docs).filter(([,v])=>v&&v.type==='trade'&&v.mode===m).map(([k,v])=>({...v,id:k,mis:normMis(v.mis)}));
+const rawSettings=(m=S.mode)=>({...DEF,...(S.docs['set_'+m]||{})});
 const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const instruments=s=>lines(s.instruments).map(l=>{const a=l.split('=');return{sym:a[0].trim().toUpperCase(),cs:P(a[1])||100}});
 const contractOf=(sym,s)=>(instruments(s).find(i=>i.sym===(sym||'').toUpperCase())||{cs:100}).cs;
@@ -789,7 +868,33 @@ const fxOf=s=>s.ccy==='$'?1:(P(s.fx)||1);
 const stepOf=s=>P(s.step)||0.01;
 const decs=st=>{const x=String(st);return x.includes('.')?x.split('.')[1].length:0};
 const roundLot=(x,st)=>x==null||!isFinite(x)?null:+(Math.floor(x/st+1e-7)*st).toFixed(decs(st));
-const balanceOf=(s,excl)=>s.capital+trades().filter(t=>(t.status||'closed')==='closed'&&t.pnl!=null&&t.id!==excl).reduce((a,t)=>a+t.pnl,0);
+
+/* ---------- conti (v1.8): più conti in Live, ogni trade registrato una volta con l'elenco dei conti ---------- */
+const MAXACC=10,ACOLS=['#7ea6ff','#5fcf9f','#b9a3f7','#f2c26b','#f0907f','#6fd3e0','#e7a3d8','#a9c46b','#d9b25f','#9fb2d6'];
+const PHASES=['Personale','Prova gratuita','Challenge','Verifica','Finanziato'];
+const num0=v=>{const x=P(v);return x==null?null:x};
+function accounts(){const s0=rawSettings('live'),d=S.docs.accts,L=(d&&d.type==='accounts'&&Array.isArray(d.list)?d.list:[]).filter(a=>a&&a.id).map(a=>({...a}));
+ let m=L.find(a=>a.id==='main');if(!m){m={id:'main',name:'Personale',phase:'Personale'};L.unshift(m)}
+ m.cap=s0.capital;m.risk=s0.risk;m.main=true;m.archived=false;
+ return L.map((a,i)=>({...a,name:a.name||'Conto',color:a.color||ACOLS[i%ACOLS.length],cap:num0(a.cap)||0,risk:num0(a.risk)||0,dayLoss:num0(a.dayLoss),maxLoss:num0(a.maxLoss),target:num0(a.target)}))}
+const accOf=id=>accounts().find(a=>a.id===id)||null;
+const riskAmt=a=>a?a.cap*a.risk/100:0;
+const acctsOf=t=>Array.isArray(t.accts)&&t.accts.length?t.accts:['main'];
+const primOf=t=>t.acct&&acctsOf(t).includes(t.acct)?t.acct:acctsOf(t)[0];
+function pnlFor(t,id,A=accounts()){if(t.apnl&&t.apnl[id]!=null)return t.apnl[id];if(id===primOf(t))return t.pnl;const a=A.find(x=>x.id===id);return t.r!=null&&a?+(t.r*riskAmt(a)).toFixed(2):null}
+function curAcc(){if(S.mode!=='live')return null;const v=lsGet('ej8_acct')||'main';if(v==='all')return accounts().length>1?'all':'main';return accOf(v)?v:'main'}
+function setAcc(id){lsSet('ej8_acct',id);S.accMenu=false;S.mapSel=null;S.mgSel=null;render()}
+const accLabel=()=>{const c=curAcc();return c==='all'?'Tutti i conti':(accOf(c)?.name||'Personale')};
+const moneyK=(v,s)=>(v<0?'−':'')+s.ccy+Math.round(Math.abs(v)).toLocaleString('it-IT');
+/* trade e impostazioni del conto scelto: con "Tutti i conti" ogni trade conta una volta, col risultato sommato */
+const trades=(m=S.mode,acc)=>{const L=rawTrades(m);if(m!=='live')return L;const c=acc||curAcc(),A=accounts();
+ if(c==='all')return L.map(t=>{if(t.pnl==null)return t;let p=0;acctsOf(t).forEach(id=>{const v=pnlFor(t,id,A);if(v!=null)p+=v});return{...t,pnl:+p.toFixed(2)}});
+ return L.filter(t=>acctsOf(t).includes(c)).map(t=>t.pnl==null?t:{...t,pnl:pnlFor(t,c,A)})};
+const settings=(m=S.mode,acc)=>{const s=rawSettings(m);if(m!=='live')return s;const c=acc||curAcc();s._acct=c;
+ if(c==='all'){const used=new Set(rawTrades('live').flatMap(acctsOf));s.capital=accounts().filter(x=>!x.archived||used.has(x.id)).reduce((a,x)=>a+x.cap,0)||s.capital}else{const a=accOf(c);if(a&&!a.main){s.capital=a.cap;s.risk=a.risk;if(a.dayLoss)s.daily=a.dayLoss}}return s};
+/* impostazioni del conto su cui si compila il form */
+const fs=()=>S.mode==='live'&&cur?settings('live',primOf(cur)):settings();
+const balanceOf=(s,excl)=>s.capital+trades(S.mode,s._acct).filter(t=>(t.status||'closed')==='closed'&&t.pnl!=null&&t.id!==excl).reduce((a,t)=>a+t.pnl,0);
 function lotsFor(riskMoney,entry,sl,sym,s){if(entry==null||sl==null||entry===sl||!riskMoney)return null;return roundLot(riskMoney*fxOf(s)/(Math.abs(entry-sl)*contractOf(sym,s)),stepOf(s))}
 function splitLots(total,pcts,st){if(!total)return null;const out=[];let used=0;const sum=pcts.reduce((a,p)=>a+(p||0),0);
  pcts.forEach((p,i)=>{let v=(i===pcts.length-1&&Math.abs(sum-100)<1e-6)?+(total-used).toFixed(decs(st)):roundLot(total*(p||0)/100,st);if(v<0)v=0;out.push(v);used+=v});
@@ -898,7 +1003,7 @@ function go(p,push=true){if(!PAGES[p])p='dashboard';S.page=p;
  $$('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
  $('pageTitle').textContent=PAGES[p];$('more').hidden=true;
  $('fbar').hidden=!['dashboard','trade','report','insights'].includes(p);S.fpanel=null;
- if(p==='impostazioni')fillSettings();
+ if(p==='impostazioni'){if(!S.accNew)S.accSel=null;fillSettings()}
  if(push&&location.hash!=='#'+p){try{history.replaceState(null,'','#'+p)}catch(e){location.hash=p}}
  render();window.scrollTo(0,0)}
 function setMode(m){S.mode=m;lsSet('ej3_mode',m);fillSettings();S.F=loadF();S.fpanel=null;S.mapSel=null;S.mgSel=null;render()}
@@ -909,7 +1014,7 @@ const gridV=t=>t.gridTot?(t.gridScore>=8?'8 su 8':t.gridScore===7?'7 su 8':t.gri
 const rulesV=t=>{const set=t.rulesSet||[];if(!set.length)return null;return set.every(r=>(t.rules||[]).includes(r))&&t.autoRiskOk!==false&&t.autoStopOk!==false?'Tutte rispettate':'Almeno una saltata'};
 const ckDay=t=>t.ckd||(t.mode!=='bt'?t.date:null);
 const chkV=t=>{const dd=ckDay(t);if(!dd)return null;const c=S.docs[dayId(dd)];return c&&c.type==='day'?(c.ok?'Giorno conforme':'Giorno non conforme'):'Check non fatto'};
-const FG=['Quando','Setup','Esecuzione','Testa','Risultato','Versione'];
+const FG=['Quando','Setup','Esecuzione','Testa','Risultato','Versione','Conto'];
 function FACT(){const s=settings();return[
  {id:'day',g:'Quando',l:'Giorno',fn:t=>t.date?DAYSL[new Date(t.date+'T12:00').getDay()]:null,opts:['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì']},
  {id:'sess',g:'Quando',l:'Sessione',fn:t=>t.sess||null,opts:['Asia','Londra','Overlap Londra-NY','New York']},
@@ -926,7 +1031,8 @@ function FACT(){const s=settings();return[
  {id:'emo',g:'Testa',l:'Emozione',fn:t=>t.emo||null,opts:EMO},
  {id:'news',g:'Testa',l:'News',fn:t=>t.news||null,opts:NEWS},
  {id:'res',g:'Risultato',l:'Esito',fn:t=>t.pnl>0?'Win':t.pnl<0?'Loss':'Breakeven',opts:['Win','Loss','Breakeven']},
- {id:'ver',g:'Versione',l:'Versione',fn:t=>t.version||null,opts:null}]}
+ {id:'ver',g:'Versione',l:'Versione',fn:t=>t.version||null,opts:null},
+ ...(S.mode==='live'&&accounts().length>1?(A=>[{id:'acc',g:'Conto',l:'Conto',fn:t=>{const n=acctsOf(t).map(id=>(A.find(a=>a.id===id)||{}).name).filter(Boolean);return n.length?n:null},opts:A.filter(a=>!a.archived).map(a=>a.name)}])(accounts()):[])]}
 function factOpts(f,all){const seen=new Set();all.forEach(t=>{const v=f.fn(t);if(v!=null)[].concat(v).forEach(x=>seen.add(x))});const base=f.opts||[];return[...base,...[...seen].filter(x=>!base.includes(x)).sort()]}
 const FKEY=()=>'ej5_f_'+S.mode;
 function loadF(){try{const f=JSON.parse(lsGet(FKEY())||'null');if(f&&typeof f==='object')return{period:f.period||'all',from:f.from||'',to:f.to||'',c:f.c||{}}}catch(e){}return{period:'all',from:'',to:'',c:{}}}
@@ -1008,15 +1114,104 @@ const K=(l,v,s,c='')=>`<div class="card kpi"><div class="l">${l}</div><div class
 function bars(rows,val=r=>r.pnl,fmt=r=>money(r.pnl)){if(!rows.length)return'<p class="empty">Nessun dato con questi filtri.</p>';const m=Math.max(1e-9,...rows.map(r=>Math.abs(val(r))));
  return rows.map(r=>`<div class="bar"><span class="k" title="${esc(r.k)}">${esc(r.k)}</span><span class="t"><i style="width:${Math.abs(val(r))/m*100}%;background:var(${val(r)>=0?'--win':'--loss'})"></i></span><span class="v ${cls(val(r))}">${fmt(r)}</span></div><div class="meta">${r.n} trade · WR ${r.wr.toFixed(0)}% · ${fR(r.r)}</div>`).join('')}
 
+
+function accSelHTML(){const c=curAcc(),A=accounts(),act=A.filter(a=>!a.archived),arc=A.filter(a=>a.archived),a=c==='all'?null:accOf(c),s0=rawSettings('live');
+ const allDot=`conic-gradient(${A.map((x,i)=>`${x.color} ${(i*100/A.length).toFixed(1)}% ${((i+1)*100/A.length).toFixed(1)}%`).join(',')})`;
+ const sub=a?`${a.main?'Conto principale':esc(a.phase||'Conto')} · ${moneyK(a.cap,s0)}`:`${A.length} conti insieme`;
+ const it=x=>`<button type="button" class="accit ${x.id===c?'on':''}" data-acc="${esc(x.id)}"><i class="adot" style="background:${esc(x.color)}"></i><span>${esc(x.name)}<small>${esc(x.main?'Conto principale':x.phase||'Conto')} · ${moneyK(x.cap,s0)}</small></span></button>`;
+ return`<button type="button" class="accbtn" data-accmenu aria-haspopup="true" aria-expanded="${!!S.accMenu}" title="Conto"><i class="adot" style="background:${a?esc(a.color):allDot}"></i><span class="an">${esc(accLabel())}<small>${sub}</small></span><span class="mut" aria-hidden="true">▾</span></button>
+ ${S.accMenu?`<div class="accmenu">${act.map(it).join('')}${A.length>1?`<button type="button" class="accit ${c==='all'?'on':''}" data-acc="all"><i class="adot" style="background:${allDot}"></i><span>Tutti i conti<small>somma dei conti, ogni trade una volta</small></span></button>`:''}${arc.length?`<div class="acch">Archiviati</div>${arc.map(it).join('')}`:''}<button type="button" class="accit manage" data-accmanage>${A.length>1?'Gestisci conti':'+ Aggiungi un conto'}</button></div>`:''}`}
+function renderAccSel(){$$('.accsel').forEach(el=>{el.hidden=S.mode!=='live';el.innerHTML=S.mode==='live'?accSelHTML():''})}
+function renderLimits(){const box=$('limBox');if(!box)return;const c=curAcc(),a=c&&c!=='all'?accOf(c):null;
+ if(!a||!(a.dayLoss||a.maxLoss||a.target)){box.innerHTML='';return}
+ const s=settings('live',a.id),m=v=>moneyK(v,s),ra=riskAmt(a),inR=v=>ra?`, circa <b>${fl((v/ra).toFixed(1))} R</b>`:'';
+ const L=trades('live',a.id).filter(t=>(t.status||'closed')==='closed'&&t.pnl!=null),bal=a.cap+L.reduce((x,t)=>x+t.pnl,0),today=ymd(new Date());
+ const dayP=L.filter(t=>(t.out||t.in||'').slice(0,10)===today).reduce((x,t)=>x+t.pnl,0);
+ const row=(t,used,max,txt,col,foot)=>`<div class="limrow"><div class="hd"><b>${t}</b><span>${txt}</span></div><div class="ltrack"><i style="width:${max?Math.min(100,used/max*100).toFixed(1):0}%;background:var(${col})"></i></div><div class="ft">${foot}</div></div>`;
+ const rows=[];
+ if(a.dayLoss){const lim=a.cap*a.dayLoss/100,used=Math.max(0,-dayP),left=Math.max(0,lim-used);rows.push(row('Perdita giornaliera',used,lim,`oggi ${m(used)} su ${m(lim)}`,'--warn',left>0?`Mancano <b>${m(left)}</b> al limite di oggi${inR(left)}.`:'<b>Limite di oggi raggiunto.</b>'))}
+ if(a.maxLoss){const floor=a.cap*(1-a.maxLoss/100),lim=a.cap-floor,used=Math.max(0,a.cap-bal),left=Math.max(0,bal-floor);rows.push(row('Perdita massima',used,lim,`${m(used)} su ${m(lim)}`,'--loss',left>0?`Mancano <b>${m(left)}</b> al limite${inR(left)}. Il limite è a ${m(floor)}.`:'<b>Limite massimo raggiunto.</b>'))}
+ if(a.target){const goal=a.cap*a.target/100,done=Math.max(0,bal-a.cap),left=Math.max(0,a.cap+goal-bal);rows.push(row('Obiettivo di profitto',done,goal,`${m(done)} su ${m(goal)}`,'--win',left>0?`Mancano <b>${m(left)}</b> all'obiettivo (${m(a.cap+goal)})${inR(left)}.`:'<b>Obiettivo raggiunto.</b>'))}
+ box.innerHTML=`<div class="card"><h3>Distanza dai limiti <small>${esc(a.name)} · rischio ${fl(a.risk)}% = ${m(ra)} a trade</small></h3><div class="limgrid">${rows.join('')}</div><div class="hint" style="margin-top:12px">Indicativo: fa fede la dashboard della prop. Conta tutti i trade di questo conto, senza filtri.</div></div>`}
+function limLines(n){const c=curAcc(),a=c&&c!=='all'?accOf(c):null;if(!a)return[];const out=[],ln=(v,col,label)=>({label,data:Array(n).fill(+v.toFixed(2)),borderColor:cv(col),borderWidth:1.5,borderDash:[6,5],pointRadius:0,fill:false,tension:0});
+ if(a.target)out.push(ln(a.cap*(1+a.target/100),'--win','Obiettivo'));if(a.maxLoss)out.push(ln(a.cap*(1-a.maxLoss/100),'--loss','Limite massimo'));return out}
+/* form: su quali conti */
+function drawAccts(){const sec=$('accSec');if(!sec||!cur)return;const A=accounts(),show=S.mode==='live'&&A.length>1;sec.hidden=!show;if(!show)return;
+ const ae=document.activeElement;if(ae&&ae.classList&&ae.classList.contains('accov')&&sec.contains(ae))return;
+ const ids=acctsOf(cur),pr=primOf(cur),d=derive(cur,fs()),closed=(cur.status||'closed')==='closed',r=d.r??d.rPx;
+ const prim=d.net!=null?d.net:(d.rPx!=null?d.rPx*(d.risk??riskAmt(accOf(pr))):null);
+ $('accBox').innerHTML=A.filter(a=>!a.archived||ids.includes(a.id)).map(a=>{const on=ids.includes(a.id),isP=on&&a.id===pr,sa=settings('live',a.id),bal=sa.base==='iniziale'?a.cap:balanceOf(sa,editId),lots=lotsFor(bal*a.risk/100,cur.entry,cur.sl,cur.sym,sa);
+  let res='';if(on&&closed){if(isP)res=`<span class="av"><b class="${cls(prim)}">${prim==null?'–':money(prim,sa)}</b><small>dal form</small></span>`;
+   else{const ov=cur.apnl&&cur.apnl[a.id]!=null,v=ov?cur.apnl[a.id]:(r!=null?+(r*riskAmt(a)).toFixed(2):null);
+    res=S.accEdit===a.id?`<input class="accov" data-apnl="${esc(a.id)}" inputmode="decimal" value="${v==null?'':px(v)}" placeholder="risultato" aria-label="Risultato su ${esc(a.name)}">`:`<span class="av"><b class="${cls(v)}">${v==null?'–':money(v,sa)}</b><small>${ov?'scritto a mano':r!=null?'a '+fR(r):''}</small></span>`;
+    res+=`<button type="button" class="btn sm ghost" data-accov="${esc(a.id)}" aria-label="${S.accEdit===a.id?'Fatto':'Correggi a mano'}">${S.accEdit===a.id?'Fatto':'✏️'}</button>`}}
+  return`<div class="gitem accrow ${on?'on':''}" role="checkbox" aria-checked="${on}" tabindex="0" data-acct="${esc(a.id)}"><span class="box">✓</span><span class="an"><i class="adot" style="background:${esc(a.color)}"></i><b>${esc(a.name)}</b>${isP?'<span class="pill">conto del form</span>':''}${a.archived?'<span class="pill">archiviato</span>':''}<span class="d">rischio ${fl(a.risk)}% = ${money(riskAmt(a),sa)}${on&&lots!=null?' · '+fl(lots)+' lotti':''}</span></span><span class="ares">${res}</span></div>`}).join('')}
+function toggleAcct(id){const ids=acctsOf(cur),p0=primOf(cur);if(ids.includes(id)){if(ids.length===1){toast('Il trade deve stare su almeno un conto',1);return}cur.accts=ids.filter(x=>x!==id);if(cur.apnl)delete cur.apnl[id]}else{const A=accounts().map(a=>a.id);cur.accts=[...ids,id].sort((x,y)=>A.indexOf(x)-A.indexOf(y));if(!cur.acct||!ids.includes(cur.acct))cur.acct=ids[0]}
+ if(id===cur._acct0&&cur.accts.includes(id))cur.acct=id;
+ cur.acct=primOf(cur);S.accEdit=null;draftSave();calc();
+ if(cur.acct!==p0&&(cur.lots!=null||cur.gross!=null))toast(`Lotti e profitto del form ora valgono per ${accOf(cur.acct)?.name||'il conto'}: controllali`)}
+function accViewHTML(t,st,s){if(t.mode!=='live'||accounts().length<2)return'';const A=accounts();
+ return`<div class="sec"><h4>Conti</h4><div class="accv">${acctsOf(t).map(id=>{const a=A.find(x=>x.id===id);if(!a)return'';const v=st==='closed'?pnlFor(t,id,A):null;return`<span class="pill"><i class="adot" style="background:${esc(a.color)}"></i>${esc(a.name)}${v!=null?` <b class="${cls(v)}">${money(v,s)}</b>`:''}</span>`}).join('')}</div></div>`}
+/* impostazioni: conti */
+function accDraft(){const A=accounts(),used=A.map(a=>a.color);return{id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'',broker:'',phase:'Prova gratuita',cap:10000,risk:1,color:ACOLS.find(c=>!used.includes(c))||ACOLS[A.length%ACOLS.length],isNew:true}}
+function renderAccSet(){const box=$('accSet');if(!box)return;box.hidden=S.mode!=='live';if(S.mode!=='live')return;
+ const A=accounts(),act=A.filter(a=>!a.archived),s0=rawSettings('live');
+ if(!S.accSel||(!A.some(a=>a.id===S.accSel)&&!(S.accNew&&S.accNew.id===S.accSel)))S.accSel=curAcc()==='all'?'main':curAcc()||'main';
+ $('accCount').textContent=`${act.length} attivi su ${MAXACC}${A.length>act.length?' · '+(A.length-act.length)+' archiviati':''}`;
+ $('accList').innerHTML=[...A,...(S.accNew?[S.accNew]:[])].map(a=>{const lim=[a.dayLoss&&'giornaliera '+fl(a.dayLoss)+'%',a.maxLoss&&'massima '+fl(a.maxLoss)+'%',a.target&&'obiettivo '+fl(a.target)+'%'].filter(Boolean);
+  return`<button type="button" class="arow ${a.id===S.accSel?'on':''} ${a.archived?'arch':''}" data-accsel="${esc(a.id)}"><i class="adot" style="background:${esc(a.color)}"></i><span class="nm">${esc(a.name||'Nuovo conto')}<small>${a.main?'Conto principale':esc(a.phase||'Conto')}${a.broker?' · '+esc(a.broker):''} · ${moneyK(a.cap||0,s0)} · rischio ${fl(a.risk)}%</small></span><span class="st">${a.archived?'archiviato':a.isNew?'da salvare':lim.length?'con limiti':'senza limiti'}</span></button>`}).join('');
+ $('accAdd').disabled=act.length>=MAXACC||!!S.accNew;
+ $('accHint').textContent=act.length>=MAXACC?`Hai ${MAXACC} conti attivi: archivia un conto per aggiungerne un altro.`:'Un conto chiuso o fallito si archivia: sparisce dalla scelta del conto, i suoi trade restano.';
+ const a=S.accNew&&S.accNew.id===S.accSel?S.accNew:A.find(x=>x.id===S.accSel);if(!a){$('accEd').innerHTML='';return}
+ const v=x=>x==null?'':px(x);
+ $('accEd').innerHTML=`<div class="fg">
+  <div><label class="l" for="ae_name">Nome</label><input id="ae_name" value="${esc(a.name||'')}" placeholder="es. FTMO Swing 10k"></div>
+  <div><label class="l" for="ae_broker">Prop o broker</label><input id="ae_broker" value="${esc(a.broker||'')}" placeholder="es. FTMO"></div>
+  <div><label class="l" for="ae_cap">Capitale iniziale</label><input id="ae_cap" inputmode="decimal" value="${v(a.cap)}"></div>
+  <div><label class="l" for="ae_risk">Rischio a trade (%)</label><input id="ae_risk" inputmode="decimal" value="${v(a.risk)}"></div></div>
+  ${a.main?'<div class="hint">Capitale e rischio del conto principale sono gli stessi della scheda "Conto principale" qui sotto.</div>':''}
+  <div class="sub2">Fase</div><div class="seg" id="ae_phase">${PHASES.map(p=>`<button type="button" data-aph="${esc(p)}" class="${(a.phase||'Personale')===p?'on':''}">${p}</button>`).join('')}</div>
+  <h4>Limiti <span class="mut" style="font-weight:500">· facoltativi, anche solo tuoi</span></h4>
+  <div class="fg three">
+   <div><label class="l" for="ae_day">Perdita giornaliera (%)</label><input id="ae_day" inputmode="decimal" value="${v(a.dayLoss)}" placeholder="es. 5"></div>
+   <div><label class="l" for="ae_max">Perdita massima (%)</label><input id="ae_max" inputmode="decimal" value="${v(a.maxLoss)}" placeholder="es. 10"></div>
+   <div><label class="l" for="ae_tgt">Obiettivo di profitto (%)</label><input id="ae_tgt" inputmode="decimal" value="${v(a.target)}" placeholder="es. 10"></div></div>
+  <div class="hint">Un riferimento veloce, calcolato sul capitale iniziale: per le prop fa fede la loro dashboard.</div>
+  <div class="accacts"><button class="btn pri" id="accSave">${a.isNew?'Aggiungi conto':'Salva conto'}</button>${a.isNew?'<button class="btn ghost" id="accCancel">Annulla</button>':a.main?'':`<button class="btn" id="accArch">${a.archived?'Ripristina':'Archivia'}</button><button class="btn danger" id="accDel">Elimina</button>`}</div>
+  ${!a.isNew&&!a.main?'<div class="hint">Elimina: il conto sparisce per sempre, i trade restano. I trade che erano solo su questo conto passano al conto principale, con il risultato ricalcolato in R.</div>':''}`;
+ S.accPhase=a.phase||'Personale'}
+function accListStore(A){return A.map(a=>{const o={id:a.id,name:a.name,broker:a.broker||'',phase:a.phase||'',color:a.color,dayLoss:a.dayLoss??null,maxLoss:a.maxLoss??null,target:a.target??null};if(!a.main){o.cap=a.cap;o.risk=a.risk;o.archived=!!a.archived}return o})}
+function putAccs(A){return put('accts',{type:'accounts',list:accListStore(A),updated:Date.now()})}
+function saveAcc(){const A=accounts(),isNew=S.accNew&&S.accNew.id===S.accSel,a=isNew?S.accNew:A.find(x=>x.id===S.accSel);if(!a)return;
+ const name=$('ae_name').value.trim(),cap=P($('ae_cap').value),risk=P($('ae_risk').value),pc=id=>{const x=P($(id).value);return x==null?null:x};
+ if(!name){toast('Dai un nome al conto',1);return}if(!cap||cap<=0){toast('Inserisci un capitale valido',1);return}if(!risk||risk<=0||risk>20){toast('Inserisci un rischio valido (in %)',1);return}
+ const lim={dayLoss:pc('ae_day'),maxLoss:pc('ae_max'),target:pc('ae_tgt')};if(Object.values(lim).some(x=>x!=null&&(x<=0||x>=100))){toast('I limiti vanno in %, tra 0 e 100',1);return}
+ if(A.some(x=>x.id!==a.id&&x.name.toLowerCase()===name.toLowerCase())){toast('Esiste già un conto con questo nome',1);return}
+ if(isNew&&A.filter(x=>!x.archived).length>=MAXACC){toast(`Massimo ${MAXACC} conti attivi`,1);return}
+ const upd={...a,name,broker:$('ae_broker').value.trim(),cap,risk,phase:S.accPhase||a.phase,...lim};delete upd.isNew;
+ const list=isNew?[...A,upd]:A.map(x=>x.id===a.id?upd:x);
+ if(a.main&&(cap!==a.cap||risk!==a.risk)){put('set_live',{...(S.docs.set_live||{type:'settings',mode:'live'}),capital:cap,risk});fillSettings()}
+ putAccs(list);S.accNew=null;S.accSel=upd.id;renderAccSet();renderAccSel();toast(isNew?'Conto aggiunto':'Conto salvato')}
+function archAcc(){const A=accounts(),a=A.find(x=>x.id===S.accSel);if(!a||a.main)return;
+ if(a.archived&&A.filter(x=>!x.archived).length>=MAXACC){toast(`Hai già ${MAXACC} conti attivi: archiviane uno prima`,1);return}
+ putAccs(A.map(x=>x.id===a.id?{...x,archived:!a.archived}:x));renderAccSet();renderAccSel();toast(a.archived?'Conto ripristinato':'Conto archiviato: i suoi trade restano')}
+function delAcc(){const A=accounts(),a=A.find(x=>x.id===S.accSel);if(!a||a.main)return;let n=0;
+ rawTrades('live').forEach(t=>{const ids=acctsOf(t);if(!ids.includes(a.id))return;const doc=clone(S.docs[t.id]);delete doc.id;const rest=ids.filter(x=>x!==a.id);
+  if(primOf(t)===a.id){const np=rest[0]||'main';const v=pnlFor(t,np,A);if(doc.pnl!=null&&v!=null)doc.pnl=v;doc.acct=np}
+  doc.accts=rest.length?rest:['main'];if(doc.apnl){delete doc.apnl[a.id];delete doc.apnl[doc.acct];if(!Object.keys(doc.apnl).length)delete doc.apnl}
+  put(t.id,doc);n++});
+ putAccs(A.filter(x=>x.id!==a.id));if(lsGet('ej8_acct')===a.id)lsSet('ej8_acct','main');S.accSel='main';renderAccSet();renderAccSel();toast(n?`Conto eliminato · ${n} trade aggiornati`:'Conto eliminato')}
+
 function render(){
  const s=settings(),all=trades(),closed=sortT(applyF(all.filter(t=>t.status==='closed'||!t.status)));
  $$('.modesw button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+ renderAccSel();
  renderMantra();
  const mt=$('mtag');mt.dataset.m=S.mode;mt.textContent=S.mode==='live'?'LIVE':'BACKTEST';
  $('drawer').style.borderTop='3px solid var('+(S.mode==='live'?'--win':'--blue')+')';
  $('dlSym').innerHTML=[...new Set([...instruments(s).map(i=>i.sym),...all.map(t=>t.sym)])].map(x=>`<option value="${esc(x)}">`).join('');
  const st=stats(closed,s),nf=nActive();renderFbar(closed.length,all.filter(t=>t.status==='closed'||!t.status));
- $('pageSub').textContent=`${S.mode==='live'?'Conto live':'Backtest'} · ${closed.length} trade chiusi${nf?' (filtrati)':''} · saldo ${money(st.bal,s)}`;
+ $('pageSub').textContent=`${S.mode==='live'?accLabel():'Backtest'} · ${closed.length} trade chiusi${nf?' (filtrati)':''} · saldo ${money(st.bal,s)}`;
  if(S.page==='dashboard')renderDash(closed,st,s,all);
  if(S.page==='trade')renderList(all,s);
  if(S.page==='report')renderReports(closed,s,all);
@@ -1048,7 +1243,7 @@ function dayToGrid(){const h=$('gridHint');h.textContent='';if(S.mode!=='live'||
  const c=S.docs[dayId((cur.in||'').slice(0,10)||ymd(new Date()))];if(!c){h.textContent='Non hai fatto il check pre-sessione di oggi: la conferma "'+item.t+'" va valutata a mano.';return}
  const r=dayEval(c,s);if(!r.length){if(!cur.grid.includes(item.t))cur.grid.push(item.t);h.textContent='"'+item.t+'" spuntata dal check pre-sessione.'}else{cur.grid=cur.grid.filter(x=>x!==item.t);h.textContent='Check di oggi non conforme ('+r.join(', ')+'): "'+item.t+'" non è spuntata.'}drawGrid()}
 function renderDash(d,st,s,all){
- renderDay();
+ renderDay();renderLimits();
  const rv=Object.values(S.docs).filter(x=>x.type==='review'&&x.mode===S.mode&&x.goal).sort((a,b)=>b.week.localeCompare(a.week))[0];
  $('goalBox').innerHTML=rv?`<div class="goal"><span>🎯</span><div><b>Obiettivo della settimana</b><br>${esc(rv.goal)}</div></div>`:'';
  $('kpis').innerHTML=
@@ -1067,7 +1262,7 @@ function renderDash(d,st,s,all){
  $('eqInfo').innerHTML=`<span class="${cls(st.net)} num">${money(st.bal,s)}</span>`;
  const gold=cv('--acc');
  chart('cEq',{type:'line',data:{labels:['Inizio',...st.curve.map(c=>fmtDate(c.x))],datasets:[{data:[s.capital,...st.curve.map(c=>+c.y.toFixed(2))],borderColor:gold,borderWidth:2,tension:.3,pointRadius:st.curve.length<25?3:0,pointBackgroundColor:gold,fill:true,
-  backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return'transparent';const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,gold+'44');g.addColorStop(1,gold+'00');return g}}]}});
+  backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return'transparent';const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,gold+'44');g.addColorStop(1,gold+'00');return g}},...limLines(st.curve.length+1)]}});
  renderCal(d,s,all);
  const act=sortT(all.filter(t=>t.status==='open'||t.status==='plan')).reverse(),rec=d.slice(-5).reverse();
  $('recent').innerHTML=[...act,...rec].slice(0,7).map(t=>rowHTML(t,s)).join('')||'<p class="empty">Ancora nessun trade. Tocca "+ Nuovo trade" per registrare il primo.</p>';
@@ -1369,7 +1564,7 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
  newTrade({status:'plan',sym:$('c_sym').value,entry:e,sl:sl,lots:total,dir:e!=null&&sl!=null&&sl>e?'Short':'Long',targets:C.prs.map(x=>({p:x.p,pct:x.pct,st:'wait'}))})}
 
 /* ---------- impostazioni ---------- */
-function fillSettings(){const s=settings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest'}
+function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest'}
 function saveSettings(){const cap=P($('sCap').value);if(!cap||cap<=0){toast('Inserisci un capitale valido',1);return}
  {const L=lines($('sMantra').value);if(L.join('\n')!==myQuotes().join('\n'))put('mantra',{type:'mantra',list:L,updated:Date.now()})}
  put('set_'+S.mode,{type:'settings',mode:S.mode,capital:cap,ccy:$('sCcy').value,fx:P($('sFx').value)||1,risk:P($('sRisk').value)||1,daily:P($('sDaily').value)||3,version:$('sVer').value.trim()||'v1',step:P($('sStep').value)||0.01,base:$('sBase').value,instruments:$('sInst').value,setups:$('sSetups').value,rules:$('sRules').value,grid:$('sGrid').value,gridMin:gridMinOf({gridMin:$('sGridMin').value}),sleepMin:P($('sSleep').value)||6,pipSize:P($('sPip').value)||0.1,targetTypes:$('sTargets').value});toast('Impostazioni salvate')}
@@ -1395,7 +1590,7 @@ function renderView(id){const t0=S.docs[id],t=t0?{...t0,mis:normMis(t0.mis)}:nul
  ${st==='closed'?`<div class="vbig ${cls(t.pnl)}">${money(t.pnl,s)}</div><div class="num ${cls(t.r)}" style="font-weight:600">${fR(t.r)}${t.riskEst?' <span class="mut" style="font-weight:400;font-size:12px">· R stimato dal rischio standard</span>':''}</div>`:st==='missed'?`<div class="vbig mut">${t.missR!=null?fR(t.missR):'–'}</div><div class="mut">potenziale non preso${t.missWhy?' · '+esc(t.missWhy):''}</div>`:`<div class="vbig">${t.rrPlan!=null?'1:'+t.rrPlan.toFixed(2).replace('.',','):'–'}</div><div class="mut">R:R pianificato</div>`}</div>
  ${t.grade?`<div style="text-align:right"><div class="mut" style="font-size:12px">Esecuzione</div><div class="vbig gold">${esc(t.grade)}</div></div>`:''}</div>
  ${u?`<a class="tv" href="${esc(u)}" target="_blank" rel="noopener">📈 Apri il grafico su TradingView ↗</a>`:''}</div>
- ${(t.imgs||[]).length?`<div class="sec"><h4>Screenshot</h4><div class="shots">${t.imgs.map(x=>`<figure><img src="${esc(imgSrc(x))}" data-zoom alt="Screenshot del trade"></figure>`).join('')}</div></div>`:''}
+ ${accViewHTML(t,st,s)}${(t.imgs||[]).length?`<div class="sec"><h4>Screenshot</h4><div class="shots">${t.imgs.map(x=>`<figure><img src="${esc(imgSrc(x))}" data-zoom alt="Screenshot del trade"></figure>`).join('')}</div></div>`:''}
  <div class="sec"><h4>Livelli e numeri</h4><div class="kv">${kv('Entrata',px(t.entry))}${kv('Stop loss',px(t.sl))}${tps}${st==='closed'||st==='missed'?kv('Uscita resto'+(t.exitType?' · '+esc(t.exitType.toLowerCase()):''),px(t.exit)):''}${kv('Lotti',px(t.lots))}${kv('Rischio',money(d.risk,s))}${kv('R:R piano',t.rrPlan!=null?'1:'+t.rrPlan.toFixed(2).replace('.',','):'–')}${st==='closed'?kv('MAE',t.maeR!=null?t.maeR.toFixed(2).replace('.',',')+'R':'–')+kv('MFE',t.mfeR!=null?t.mfeR.toFixed(2).replace('.',',')+'R':'–')+kv('Profitto',money(t.gross,s))+kv('Commissioni',money(t.fees||0,s))+kv('Swap',money(t.swap||0,s)):''}</div>
  ${devs.length?`<div class="sub2">Piano contro esecuzione</div>${devs.map(x=>`<div class="dev">${esc(x)}</div>`).join('')}`:(pl&&st==='closed'&&t.plannedAhead?'<div class="dev ok">Eseguito come da piano</div>':'')}</div>
  ${t.gridTot?`<div class="sec"><h4>Griglia delle conferme <span class="score ${t.gridOk?'ok':'no'}">${t.gridScore}/${t.gridTot} · ${t.gridOk?'setup valido':'non valido'}</span></h4><div class="gridlist">${gridOf(s).map((x,i)=>`<div class="gitem ${(t.grid||[]).includes(x.t)?'on':''}" style="cursor:default"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b></div></div>`).join('')}</div></div>`:''}<div class="sec"><h4>Setup e contesto</h4>${chipsV('Pattern',setupsOf(t))}${chipsV('Versione playbook',t.version)}${chipsV('News',t.news)}${t.rulesSet&&t.rulesSet.length?`<div class="sub2">Regole di esecuzione</div><div class="viewlist">${t.rulesSet.map(x=>`<div><span class="${(t.rules||[]).includes(x)?'win':'loss'}">${(t.rules||[]).includes(x)?'✓':'✗'}</span>${esc(x)}</div>`).join('')}${t.autoRiskOk!=null?`<div><span class="${t.autoRiskOk?'win':'loss'}">${t.autoRiskOk?'✓':'✗'}</span>Rischio ${t.autoRiskOk?'entro':'sopra'} il limite</div>`:''}${t.autoStopOk!=null?`<div><span class="${t.autoStopOk?'win':'loss'}">${t.autoStopOk?'✓':'✗'}</span>${t.autoStopOk?'Stop uguale al piano':'Stop spostato rispetto al piano'}</div>`:''}</div>`:''}</div>
@@ -1444,7 +1639,9 @@ function stepMantra(d){const today=Math.floor((Date.now()-new Date().getTimezone
 
 function needCheck(){return!S.docs[dayId()]}
 function newTrade(preset,fromDraft){if(needCheck()){S.pendingNew={id:fromDraft&&fromDraft.editId||null,preset:preset||null,draft:fromDraft&&fromDraft.cur||null};S.dayDraft.editing=false;if(!$('drawerWrap').hidden)closeDrawer();go('dashboard');renderDay(true);setTimeout(()=>{const c=$('dayCard');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});const i=$('daySleep');if(i)i.focus({preventScroll:true})}},60);toast('Prima fai il check di oggi');return}openEdit(fromDraft&&fromDraft.editId||null,preset,fromDraft&&fromDraft.cur)}
-function openEdit(id,preset,fromDraft){editId=id||null;const s=settings();cur=fromDraft?clone(fromDraft):id?clone(S.docs[id]):Object.assign(blankTrade(),preset||{});
+function openEdit(id,preset,fromDraft){editId=id||null;cur=fromDraft?clone(fromDraft):id?clone(S.docs[id]):Object.assign(blankTrade(),preset||{});S.accEdit=null;
+ if(S.mode==='live'){if(!Array.isArray(cur.accts)||!cur.accts.length){if(id)cur.accts=['main'];else{const c=curAcc(),a=c&&c!=='all'?accOf(c):null;cur.accts=[a&&!a.archived?a.id:'main']}}cur.acct=primOf(cur);cur._acct0=cur._acct0||cur.acct}else{delete cur.accts;delete cur.acct;delete cur.apnl}
+ const s=fs();
  if(cur.quick==null)cur.quick=false;
  if(!cur.targets||!cur.targets.length)cur.targets=[{p:null,pct:null,st:'wait'}];cur.setups=setupsOf(cur);cur.imgs=cur.imgs||[];cur.rules=cur.rules||[];cur.mis=normMis(cur.mis);cur.status=cur.status||'closed';
  origImgs=cur.imgs.filter(x=>x.id).map(x=>x.id);
@@ -1482,7 +1679,7 @@ function drawAfter(){const box=$('afterBox');if(!box)return;const et=cur.exitTyp
  else if(et==='Stop loss'){q='Dopo lo stop, il prezzo è arrivato al TP finale?';opts=[['tp','Sì'],['none','No']]}
  const k=(q||'')+cur.after;if(box.dataset.k===k)return;box.dataset.k=k;
  box.innerHTML=q?`<div class="sub2" style="margin-top:4px">${q} <span class="mut" style="font-weight:400">· facoltativo</span></div><div class="chips">${opts.map(([v,l])=>`<span class="chip ${cur.after===v?'on':''}" role="button" tabindex="0" data-after="${v}">${l}</span>`).join('')}</div><div class="hint" style="margin:6px 0 12px">Guarda solo quale livello tocca per primo, poi fermati. Serve a capire se la tua scelta di uscita ti ha aiutato o no.</div>`:''}
-function calc(){syncExit();const s=settings(),d=derive(cur,s),f=v=>v==null?'–':v.toFixed(2).replace('.',',');
+function calc(){syncExit();const s=fs(),d=derive(cur,s),f=v=>v==null?'–':v.toFixed(2).replace('.',',');
  $$('#tps .tprow').forEach((row,i)=>{const v=d.R(cur.targets[i]?.p);const el=row.querySelector('.rr');el.textContent=v==null?'–':'1:'+f(v);el.className='rr '+cls(v)});
  const bal=s.base==='iniziale'?s.capital:balanceOf(s,editId);
  const rp=d.risk!=null&&bal?d.risk/bal*100:null;
@@ -1492,7 +1689,8 @@ function calc(){syncExit();const s=settings(),d=derive(cur,s),f=v=>v==null?'–'
  const sp=splitLots(cur.lots,cur.targets.map(x=>x.pct),stepOf(s));
  $('tpLots').innerHTML=sp&&cur.targets.some(x=>x.pct)?'Lotti da chiudere: '+cur.targets.map((x,i)=>`TP${i+1} <b>${fl(sp.lots[i])}</b>`).join(' · ')+(sp.rest>0?` · resto <b>${fl(sp.rest)}</b>`:''):'';
  $('f_gross').placeholder=d.est!=null?'stima '+px(d.est.toFixed(2)):'';
- const eh=d.est!=null?`Stima dai prezzi: <b class="num ${cls(d.est)}">${money(d.est,s)}</b> <button class="btn sm" id="useEst" data-v="${d.est.toFixed(2)}">Usa questo valore</button>`:(cur.lots==null?'Inserisci i lotti per stimare il profitto dai prezzi.':'');if(eh!==lastEst){lastEst=eh;$('estBox').innerHTML=eh}}
+ const eh=d.est!=null?`Stima dai prezzi: <b class="num ${cls(d.est)}">${money(d.est,s)}</b> <button class="btn sm" id="useEst" data-v="${d.est.toFixed(2)}">Usa questo valore</button>`:(cur.lots==null?'Inserisci i lotti per stimare il profitto dai prezzi.':'');if(eh!==lastEst){lastEst=eh;$('estBox').innerHTML=eh}
+ drawAccts()}
 let lastEst=null;
 
 async function addImage(file){if(!file||!file.type||!file.type.startsWith('image/'))return;
@@ -1503,7 +1701,7 @@ async function addImage(file){if(!file||!file.type||!file.type.startsWith('image
  const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});cur.imgs.push({data});drawShots();toast('Screenshot aggiunto')}
 
 function saveTrade(next){if(uploading){toast('Aspetta che finisca il caricamento delle immagini',1);return}
- const s=settings(),t=clone(cur);t.sym=(t.sym||'').toUpperCase().trim();
+ const s=fs(),t=clone(cur);t.sym=(t.sym||'').toUpperCase().trim();
  if(!t.sym){toast('Inserisci lo strumento',1);return}if(!t.in){toast('Inserisci data e ora di entrata',1);return}
  if(t.quick){t.status='closed';t.targets=(t.targets||[]).filter(x=>x.p!=null);const d0=derive(t,s);if(d0.rPx==null){toast('Inserisci entrata, stop e uscita: il risultato si calcola dai prezzi',1);return}
   const base=d0.risk??s.capital*s.risk/100;t.gross=+(d0.rPx*base).toFixed(2);t.fees=0;t.swap=0}
@@ -1523,17 +1721,20 @@ function saveTrade(next){if(uploading){toast('Aspetta che finisca il caricamento
   missR:t.status==='missed'?(d.rPx!=null?+d.rPx.toFixed(3):t.missR??null):t.missR??null,maeR:d.maeR,mfeR:d.mfeR,durH:t.status==='closed'?d.dh:null,date:t.in.slice(0,10),time:t.in.slice(11,16),sess:session(t.in.slice(11,16)),rulesTot:lines(s.rules).length,rulesSet:lines(s.rules),autoRiskOk:cur._riskOk??null,autoStopOk:cur._stopOk??null,updated:Date.now()});
  t.rules=(t.rules||[]).filter(x=>lines(s.rules).includes(x));t.mis=normMis(t.mis);delete t._riskOk;delete t._stopOk;
  {const g=gridOf(s).map(x=>x.t);t.grid=(t.grid||[]).filter(x=>g.includes(x));t.gridScore=t.grid.length;t.gridTot=g.length;t.gridOk=t.gridScore>=gridMinOf(s)}
- delete t.setup;delete t.id;delete t._autoBE;delete t.atr;delete t.stopAtr;
+ delete t.setup;delete t.id;delete t._autoBE;delete t._acct0;delete t.atr;delete t.stopAtr;
  if(!t.plan)t.plannedAhead=t.status==='plan'||t.status==='open';
  if(!t.plan||t.status==='plan')t.plan={entry:t.entry??null,sl:t.sl??null,lots:t.lots??null,targets:t.targets.map(x=>({p:x.p,pct:x.pct??null})),at:Date.now()};
  if(!t.created)t.created=Date.now();
+ if(S.mode==='live'){const A=accounts();t.accts=acctsOf(t).filter(id=>A.some(a=>a.id===id));if(!t.accts.length)t.accts=['main'];t.acct=primOf(t);
+  if(t.apnl){Object.keys(t.apnl).forEach(k=>{if(k===t.acct||!t.accts.includes(k)||t.apnl[k]==null)delete t.apnl[k]});if(!Object.keys(t.apnl).length)delete t.apnl}}
+ else{delete t.accts;delete t.acct;delete t.apnl}
  Object.keys(t).forEach(k=>{if(t[k]===undefined)delete t[k]});
  const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
  const keep=new Set(t.imgs.filter(x=>x.id).map(x=>x.id)),gone=origImgs.filter(x=>!keep.has(x));
  if(t.quick)t.riskEst=false;delete t._dirty;
  put(id,t).then(()=>{if(S.assets)gone.forEach(a=>S.assets.delete(a).catch(()=>{}))});draftClear();
  toast(editId?'Trade aggiornato':'Trade salvato');
- if(next){newTrade({quick:true,sym:t.sym,dir:t.dir,in:t.in,version:t.version});return}
+ if(next){newTrade({quick:true,sym:t.sym,dir:t.dir,in:t.in,version:t.version,...(t.accts?{accts:[...t.accts],acct:t.acct}:{})});return}
  openView(id)}
 function applyQuick(){const q=!!cur.quick;$('editPane').classList.toggle('quick',q);$$('#formMode button').forEach(x=>x.classList.toggle('on',(x.dataset.fm==='quick')===q));
  $('quickHint').hidden=!q;$('saveNext').hidden=!q;if(q){cur.status='closed';drawChips()}applyStatus();calc()}
@@ -1581,7 +1782,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const dp=t.closest('[data-delpr]');if(dp){C.prs.splice(+dp.dataset.delpr,1);if(!C.prs.length)C.prs.push({p:null,pct:100});calcPage(true);return}
  if(t.id==='c_addpr'){C.prs.push({p:null,pct:null});calcPage(true);return}
  if(t.id==='c_go'){calcToTrade();return}
- if(t.id==='autoLots'){const s=settings(),bal=s.base==='iniziale'?s.capital:balanceOf(s,editId),l=lotsFor(bal*s.risk/100,cur.entry,cur.sl,cur.sym,s);if(l==null){toast('Inserisci prima entrata e stop loss',1);return}cur.lots=l;$('f_lots').value=fl(l);calc();toast(`${fl(l)} lotti per rischiare il ${fl(s.risk)}%`);return}
+ if(t.id==='autoLots'){const s=fs(),bal=s.base==='iniziale'?s.capital:balanceOf(s,editId),l=lotsFor(bal*s.risk/100,cur.entry,cur.sl,cur.sym,s);if(l==null){toast('Inserisci prima entrata e stop loss',1);return}cur.lots=l;$('f_lots').value=fl(l);calc();toast(`${fl(l)} lotti per rischiare il ${fl(s.risk)}%`);return}
  if(t.id==='moreBtn'||t.closest('#moreBtn')){$('more').hidden=false;return}
  if(t.id==='more'){$('more').hidden=true;return}
  if(t.id==='draftUse'){const dr=draftGet();if(dr){if(dr.editId)openEdit(dr.editId,null,dr.cur);else newTrade(null,dr)}return}
@@ -1609,7 +1810,28 @@ document.addEventListener('click',e=>{const t=e.target;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('lb').hidden)$('lb').hidden=true;else if(!$('drawerWrap').hidden)closeDrawer()}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.chip,.gitem,.mg')){e.preventDefault();e.target.click()}});
-const onField=e=>{const el=e.target;if(!cur)return;if(el.closest('#editPane'))draftSave();
+
+/* conti (v1.8) */
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-accmenu]')){S.accMenu=!S.accMenu;renderAccSel();return}
+ const ac=t.closest('[data-acc]');if(ac){setAcc(ac.dataset.acc);return}
+ if(t.closest('[data-accmanage]')){S.accMenu=false;renderAccSel();if(accounts().length<2&&!S.accNew&&accounts().filter(a=>!a.archived).length<MAXACC){S.accNew=accDraft();S.accSel=S.accNew.id}go('impostazioni');return}
+ if(S.accMenu&&!t.closest('.accsel')){S.accMenu=false;renderAccSel()}
+ const sel=t.closest('[data-accsel]');if(sel){S.accSel=sel.dataset.accsel;if(S.accNew&&S.accNew.id!==S.accSel)S.accNew=null;renderAccSet();return}
+ if(t.id==='accAdd'){if(accounts().filter(a=>!a.archived).length>=MAXACC){toast(`Massimo ${MAXACC} conti attivi`,1);return}S.accNew=accDraft();S.accSel=S.accNew.id;renderAccSet();setTimeout(()=>{const i=$('ae_name');if(i)i.focus()},30);return}
+ if(t.id==='accCancel'){S.accNew=null;S.accSel='main';renderAccSet();return}
+ const ph=t.closest('[data-aph]');if(ph){S.accPhase=ph.dataset.aph;$$('#ae_phase button').forEach(b=>b.classList.toggle('on',b===ph));return}
+ if(t.id==='accSave'){saveAcc();return}
+ if(t.id==='accArch'){archAcc();return}
+ if(t.id==='accDel'){twoStep(t,'Tocca di nuovo per eliminare',delAcc);return}
+ if(!cur||$('editPane').hidden)return;
+ const ov=t.closest('[data-accov]');if(ov){const id=ov.dataset.accov;const ae=document.activeElement;if(ae&&ae.classList.contains('accov'))ae.blur();S.accEdit=S.accEdit===id?null:id;drawAccts();if(S.accEdit){const i=document.querySelector('.accov');if(i){i.focus();i.select()}}return}
+ if(t.closest('input,button'))return;
+ const ar=t.closest('[data-acct]');if(ar){toggleAcct(ar.dataset.acct);return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('accov')){e.preventDefault();S.accEdit=null;e.target.blur();drawAccts()}
+ if(e.key==='Escape'&&S.accMenu){S.accMenu=false;renderAccSel()}});
+const onField=e=>{const el=e.target;if(!cur)return;if(el.dataset.apnl){const v=P(el.value);cur.apnl=cur.apnl||{};if(v==null)delete cur.apnl[el.dataset.apnl];else cur.apnl[el.dataset.apnl]=v;draftSave();return}if(el.closest('#editPane'))draftSave();
  if(el.dataset.f){cur[el.dataset.f]=el.dataset.n?P(el.value):el.value;if(el.dataset.f==='link')linkBtn();calc();return}
  if(el.dataset.tp!=null){const i=+el.dataset.tp,k=el.dataset.k;cur.targets[i][k]=(k==='st'||k==='type')?el.value:P(el.value);calc()}};
 $('editPane').addEventListener('input',onField);$('editPane').addEventListener('change',onField);
