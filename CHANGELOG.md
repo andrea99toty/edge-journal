@@ -3,6 +3,14 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.8 — 2 dicembre 2026 · [`versioni/index-v1.8.html`](versioni/index-v1.8.html)
+- Più conti in Live: sotto lo switch Live/Backtest (in alto sul telefono) c'è il selettore "Conto". Dashboard, trade, report, insights e calcolatore mostrano solo il conto scelto; "Tutti i conti" somma i conti contando ogni trade una volta
+- Impostazioni, nuova scheda "Conti": nome, prop o broker, capitale, rischio, fase (personale, prova gratuita, challenge, verifica, finanziato) e limiti facoltativi (perdita giornaliera, perdita massima, obiettivo). Fino a 10 conti attivi
+- Archivia: il conto sparisce dalla scelta, i suoi trade restano (si vede ancora dal menu, sotto "Archiviati"). Elimina: il conto sparisce per sempre, i trade restano; quelli che erano solo su quel conto passano al conto principale con il risultato ricalcolato in R
+- Nel trade, sezione "Su quali conti": un trade si salva una volta con l'elenco dei conti. Lotti e profitto del form valgono per il "conto del form"; per gli altri il risultato è R × rischio del conto, correggibile a mano con la matita
+- Dashboard di un conto con limiti: riquadro "Distanza dai limiti" (quanto manca in $ e in R) e linee di obiettivo e limite massimo sul grafico dell'equity. Solo un riferimento: per le prop fa fede la loro dashboard
+- Nuovo filtro "Conto" (Live, con più conti). I trade già salvati restano sul conto principale e i numeri non cambiano finché non aggiungi altri conti
+
 ## v1.7 — 26 novembre 2026 · [`versioni/index-v1.7.html`](versioni/index-v1.7.html)
 - In Backtest il calendario della Dashboard diventa "Calendario del lavoro": segna in verde i giorni in cui hai compilato almeno un trade (più trade, verde più intenso), con il numero di trade; oggi resta tratteggiato finché non inserisci il primo
 - Sopra il calendario: giorni di lavoro della settimana (su 7), serie di giorni di fila (weekend inclusi), record e giorni di lavoro nel mese
