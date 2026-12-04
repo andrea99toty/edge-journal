@@ -3,6 +3,16 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.9 — 4 dicembre 2026 · [`versioni/index-v1.9.html`](versioni/index-v1.9.html)
+- Dashboard rifatta in tre gruppi (Il vantaggio · Il rischio · Tu), ogni riquadro con una frase in parole che spiega cosa significa il numero e, dove serve, l'affidabilità (Indizio, Probabile, Confermato)
+- Il vantaggio: saldo, vantaggio a trade in R, "Solidità del sistema" (l'SQN spiegato con una barra da debole a eccellente)
+- Il rischio: il drawdown è diviso in due. "Sotto il deposito" dice quanto sei sceso sotto il capitale iniziale; "Dal massimo" mostra il calo di adesso e il peggiore. Più "Perdite di fila" (ora e record)
+- Tu: disciplina (trade senza errori e regole rispettate) e "Verso i 100 trade"
+- In Backtest tutto è in R (anche il grafico dell'equity) e al posto della disciplina c'è "Setup validi" (quante volte la griglia era valida)
+- Sul grafico dell'equity una linea tratteggiata segna il deposito. Profit factor, vincita/perdita media e R totali restano nel Report ("Tutti i dettagli")
+- Pronto per più strumenti: in Impostazioni ogni strumento può avere contratto e pip (es. `EURUSD = 100000 · 0,0001`). Lotti e pips dei report usano quelli dello strumento del trade; il calcolatore mostra anche la distanza dello stop in pips
+- Con almeno due strumenti compaiono il filtro "Strumento" e la riga "Strumento" nel Report e nel Confronto. Per le coppie non quotate in dollari (es. USDJPY) il calcolatore avvisa che i lotti sono indicativi
+
 ## v1.8 — 2 dicembre 2026 · [`versioni/index-v1.8.html`](versioni/index-v1.8.html)
 - Più conti in Live: sotto lo switch Live/Backtest (in alto sul telefono) c'è il selettore "Conto". Dashboard, trade, report, insights e calcolatore mostrano solo il conto scelto; "Tutti i conti" somma i conti contando ogni trade una volta
 - Impostazioni, nuova scheda "Conti": nome, prop o broker, capitale, rischio, fase (personale, prova gratuita, challenge, verifica, finanziato) e limiti facoltativi (perdita giornaliera, perdita massima, obiettivo). Fino a 10 conti attivi
