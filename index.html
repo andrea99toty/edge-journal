@@ -1120,9 +1120,19 @@ function clickFilters(t){
 const sortT=a=>a.sort((x,y)=>(x.in||'').localeCompare(y.in||''));
 
 /* ---------- statistiche ---------- */
-function stats(d,s){const w=d.filter(t=>t.pnl>0),l=d.filter(t=>t.pnl<0),gw=w.reduce((a,t)=>a+t.pnl,0),gl=-l.reduce((a,t)=>a+t.pnl,0),net=gw-gl;
- let bal=s.capital,peak=bal,dd=0,ddp=0,cw=0,cl=0,mw=0,ml=0;const curve=[];
- d.forEach(t=>{bal+=t.pnl;curve.push({x:t.date,y:bal});if(bal>peak)peak=bal;dd=Math.max(dd,peak-bal);ddp=Math.max(ddp,peak?(peak-bal)/peak*100:0);
+/* v1.9.1: da dove parte l'equity con i filtri attivi.
+   'all': nessun filtro, si parte dal deposito. 'per': solo il periodo, si parte dal saldo reale a inizio periodo (e dal massimo raggiunto fino a lì).
+   'sel': altri filtri (sessione, griglia...), la curva è dei soli trade filtrati e parte da zero: non è il saldo del conto */
+function eqBase(all,s,F=S.F){const nc=Object.values(F.c).filter(v=>v&&v.length).length,a=perRange(F)[0];
+ if(nc)return{kind:'sel',bal:0,peak:0,r:0,rpk:0};
+ let bal=s.capital,peak=bal,r=0,rpk=0;
+ if(a)sortT(all.filter(t=>(t.status||'closed')==='closed'&&t.date&&t.date<a)).forEach(t=>{bal+=t.pnl||0;if(bal>peak)peak=bal;r+=t.r||0;if(r>rpk)rpk=r});
+ return{kind:a?'per':'all',bal,peak,r,rpk}}
+/* saldo reale del conto: deposito più tutti i trade chiusi, senza filtri */
+const realBal=(all,s)=>s.capital+all.filter(t=>(t.status||'closed')==='closed').reduce((a,t)=>a+(t.pnl||0),0);
+function stats(d,s,b){const w=d.filter(t=>t.pnl>0),l=d.filter(t=>t.pnl<0),gw=w.reduce((a,t)=>a+t.pnl,0),gl=-l.reduce((a,t)=>a+t.pnl,0),net=gw-gl;
+ const sel=b&&b.kind==='sel',bal0=b?b.bal:s.capital;let bal=bal0,peak=b?Math.max(b.peak,bal0):bal0,dd=0,ddp=0,cw=0,cl=0,mw=0,ml=0;const curve=[];
+ d.forEach(t=>{bal+=t.pnl||0;curve.push({x:t.date,y:bal});if(bal>peak)peak=bal;dd=Math.max(dd,peak-bal);const den=sel?s.capital+peak:peak;ddp=Math.max(ddp,den>0?(peak-bal)/den*100:0);
   if(t.pnl>0){cw++;cl=0}else if(t.pnl<0){cl++;cw=0}mw=Math.max(mw,cw);ml=Math.max(ml,cl)});
  const rs=d.filter(t=>t.r!=null).map(t=>t.r),n=d.length,mR=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;
  const sd=rs.length>1?Math.sqrt(rs.reduce((a,b)=>a+(b-mR)**2,0)/(rs.length-1)):0;
@@ -1130,7 +1140,7 @@ function stats(d,s){const w=d.filter(t=>t.pnl>0),l=d.filter(t=>t.pnl<0),gw=w.red
  const aw=w.length?gw/w.length:0,al=l.length?gl/l.length:0;
  return{n,w:w.length,l:l.length,be:n-w.length-l.length,net,gw,gl,wr:p*100,ciLo:Math.max(0,ctr-hw)*100,ciHi:Math.min(1,ctr+hw)*100,
   pf:gl?gw/gl:(gw?Infinity:0),aw,al,ratio:al?aw/al:0,exp:n?net/n:0,expR:mR,totR:rs.reduce((a,b)=>a+b,0),sqn:sd&&rs.length>1?Math.sqrt(rs.length)*mR/sd:null,
-  ret:s.capital?net/s.capital*100:0,bal,dd,ddp,mw,ml,curve,disc:n?d.filter(t=>!(t.mis||[]).length).length/n*100:0}}
+  ret:(b&&b.kind==='per'?bal0:s.capital)?net/(b&&b.kind==='per'?bal0:s.capital)*100:0,bal,bal0,base:b||{kind:'all',bal:s.capital,peak:s.capital,r:0,rpk:0},dd,ddp,mw,ml,curve,disc:n?d.filter(t=>!(t.mis||[]).length).length/n*100:0}}
 function grp(d,fn){const g={};d.forEach(t=>{let k=fn(t);if(k==null||k===''||(Array.isArray(k)&&!k.length))k='—';[].concat(k).forEach(x=>(g[x]=g[x]||[]).push(t))});
  return Object.entries(g).map(([k,a])=>({k,n:a.length,pnl:a.reduce((s,t)=>s+(t.pnl||0),0),r:a.reduce((s,t)=>s+(t.r||0),0),wr:a.filter(t=>t.pnl>0).length/a.length*100})).sort((a,b)=>b.pnl-a.pnl)}
 const sqnLbl=v=>v==null?'servono più trade':v<1.6?'debole':v<2?'sotto la media':v<2.5?'nella media':v<3?'buono':v<5?'eccellente':'eccezionale';
@@ -1241,8 +1251,8 @@ function render(){
  const mt=$('mtag');mt.dataset.m=S.mode;mt.textContent=S.mode==='live'?'LIVE':'BACKTEST';
  $('drawer').style.borderTop='3px solid var('+(S.mode==='live'?'--win':'--blue')+')';
  $('dlSym').innerHTML=[...new Set([...instruments(s).map(i=>i.sym),...all.map(t=>t.sym)])].map(x=>`<option value="${esc(x)}">`).join('');
- const st=stats(closed,s),nf=nActive();renderFbar(closed.length,all.filter(t=>t.status==='closed'||!t.status));
- $('pageSub').textContent=`${S.mode==='live'?accLabel():'Backtest'} · ${closed.length} trade chiusi${nf?' (filtrati)':''} · saldo ${money(st.bal,s)}`;
+ const st=stats(closed,s,eqBase(all,s)),nf=nActive();renderFbar(closed.length,all.filter(t=>t.status==='closed'||!t.status));
+ $('pageSub').textContent=`${S.mode==='live'?accLabel():'Backtest'} · ${closed.length} trade chiusi${nf?' (filtrati)':''} · saldo ${money(realBal(all,s),s)}`;
  if(S.page==='dashboard')renderDash(closed,st,s,all);
  if(S.page==='trade')renderList(all,s);
  if(S.page==='report')renderReports(closed,s,all);
@@ -1274,20 +1284,24 @@ function dayToGrid(){const h=$('gridHint');h.textContent='';if(S.mode!=='live'||
  const c=S.docs[dayId((cur.in||'').slice(0,10)||ymd(new Date()))];if(!c){h.textContent='Non hai fatto il check pre-sessione di oggi: la conferma "'+item.t+'" va valutata a mano.';return}
  const r=dayEval(c,s);if(!r.length){if(!cur.grid.includes(item.t))cur.grid.push(item.t);h.textContent='"'+item.t+'" spuntata dal check pre-sessione.'}else{cur.grid=cur.grid.filter(x=>x!==item.t);h.textContent='Check di oggi non conforme ('+r.join(', ')+'): "'+item.t+'" non è spuntata.'}drawGrid()}
 /* dashboard v1.9: riquadri in tre gruppi (vantaggio, rischio, tu), ognuno con una frase in parole */
-function dashTiles(d,st,s,all){const bt=S.mode==='bt',n=st.n,f1=v=>v.toFixed(1).replace('.',','),pc=v=>f1(v)+'%',few=n<30;
+function dashTiles(d,st,s,all){const bt=S.mode==='bt',n=st.n,f1=v=>v.toFixed(1).replace('.',',').replace('-','−'),pc=v=>f1(v)+'%',few=n<30;
  const rel=k=>{const r=relOf(k);return`<span class="rbadge ${r==='Confermato'?'c':r==='Probabile'?'p':''}">${r}</span>`};
  const relW=k=>k<10?`Con ${k} trade è solo un indizio.`:k<30?`Con ${k} trade è probabile, non ancora certo.`:`Con ${k} trade il dato è affidabile.`;
  const T=(l,v,sub,w,c='',x='',cl='')=>`<div class="card dk ${cl}"><div class="l"><span>${l}</span>${x}</div><div class="v ${c}">${v}</div>${sub?`<div class="s">${sub}</div>`:''}<div class="w">${w}</div></div>`;
  const T2=(l,a,b,w,x='',cl='')=>`<div class="card dk ${cl}"><div class="l"><span>${l}</span>${x}</div><div class="sp">${[a,b].map(z=>`<div><div class="s">${z[0]}</div><div class="v ${z[2]||''}">${z[1]}</div>${z[3]?`<div class="s">${z[3]}</div>`:''}</div>`).join('')}</div><div class="w">${w}</div></div>`;
  const G=(t,cls2,x)=>`<div class="dgrp"><div class="gh">${t}</div><div class="dtiles ${cls2}">${x}</div></div>`;
- if(!n){const tot=all.filter(t=>(t.status||'closed')==='closed').length;return G('Il vantaggio','',T(bt?'Risultato':'Saldo',bt?'0R':money(s.capital,s),'','Registra il primo trade chiuso per vedere i numeri.','','','wide'))+G('Tu','n2',progT(tot))}
- // equity in $ e in R
- let bal=s.capital,pk=bal,mn=bal,mnAt=null,dd=0,cr=0,pkR=0,mnR=0,mnRAt=null,ddR=0;
+ const B=st.base,per=B.kind==='per',sel=B.kind==='sel',inP=per?' nel periodo':sel?' nei trade filtrati':'',zero=sel?0:s.capital;
+ if(!n){const tot=all.filter(t=>(t.status||'closed')==='closed').length,rb=realBal(all,s);return G('Il vantaggio','',T(bt?'Risultato':'Saldo',bt?'0R':money(rb,s),'',B.kind==='all'?'Registra il primo trade chiuso per vedere i numeri.':'Nessun trade chiuso con questi filtri.','','','wide'))+G('Tu','n2',progT(tot))}
+ // equity in $ e in R: con il solo periodo parte dal saldo reale a inizio periodo, con altri filtri da zero (vedi eqBase)
+ let bal=B.bal,pk=Math.max(B.peak,B.bal),mn=B.bal,mnAt=null,dd=0,cr=B.r,pkR=Math.max(B.rpk,B.r),mnR=Math.min(0,B.r),mnRAt=null,ddR=0;
  d.forEach(t=>{bal+=t.pnl||0;if(bal>pk)pk=bal;if(bal<mn){mn=bal;mnAt=t.date}dd=Math.max(dd,pk-bal);cr+=t.r||0;if(cr>pkR)pkR=cr;if(cr<mnR){mnR=cr;mnRAt=t.date}ddR=Math.max(ddR,pkR-cr)});
  const curDD=pk-bal,curDDR=pkR-cr;let cl=0;for(let i=d.length-1;i>=0&&d[i].pnl<0;i--)cl++;
  // 1. saldo / risultato
- const t1=bt?T('Risultato',fR(st.totR),`${n} trade · ≈ ${money(st.net,s)} al tuo rischio`,st.totR>0?'Il backtest è in guadagno: le vincite pagano più delle perdite.':st.totR<0?'Il backtest è in perdita: le perdite pesano più delle vincite.':'Il backtest è in pareggio.',cls(st.totR),'','wide')
-  :T('Saldo',money(st.bal,s),`${st.net>=0?'+':''}${money(st.net,s)} · ${st.ret>=0?'+':''}${pc(st.ret)} sul deposito · ${fR(st.totR)}`,st.net>0?'Sei sopra il deposito: il conto sta crescendo.':st.net<0?`Sei ${money(-st.net,s)} sotto il deposito.`:'Sei esattamente al deposito.',cls(st.net),'','wide');
+ const sg=v=>(v>=0?'+':'')+money(v,s),btW=st.totR>0?'in guadagno: le vincite pagano più delle perdite.':st.totR<0?'in perdita: le perdite pesano più delle vincite.':'in pareggio.';
+ const t1=bt?T('Risultato'+inP,fR(st.totR),`${n} trade · ≈ ${money(st.net,s)} al tuo rischio`,(per?'Nel periodo il backtest è ':sel?'Con questi filtri il backtest è ':'Il backtest è ')+btW+(per?` Dall'inizio sei a ${fR(cr)}.`:''),cls(st.totR),'','wide')
+  :sel?T('Risultato dei trade filtrati',sg(st.net),`${n} trade · ${fR(st.totR)}`,'È la somma dei soli trade che passano i filtri: non è il saldo del conto.',cls(st.net),'','wide')
+  :per?T('Saldo a fine periodo',money(st.bal,s),`${sg(st.net)} nel periodo · ${st.ret>=0?'+':''}${pc(st.ret)} · ${fR(st.totR)}`,(st.net>0?`Nel periodo il conto è cresciuto di ${money(st.net,s)}. `:st.net<0?`Nel periodo il conto è sceso di ${money(-st.net,s)}. `:'Nel periodo il conto è in pari. ')+(st.bal>=s.capital?`Sei ${money(st.bal-s.capital,s)} sopra il deposito.`:`Sei ${money(s.capital-st.bal,s)} sotto il deposito.`),cls(st.bal-s.capital),'','wide')
+  :T('Saldo',money(st.bal,s),`${sg(st.net)} · ${st.ret>=0?'+':''}${pc(st.ret)} sul deposito · ${fR(st.totR)}`,st.net>0?'Sei sopra il deposito: il conto sta crescendo.':st.net<0?`Sei ${money(-st.net,s)} sotto il deposito.`:'Sei esattamente al deposito.',cls(st.net),'','wide');
  // 2. vantaggio a trade
  const e=st.expR,t2=T('Vantaggio a trade',fR(e),bt?'a trade':`≈ ${money(st.exp,s)} a trade`,(e>0.05?'In media ogni trade ti fa guadagnare. ':e<-0.05?'In media ogni trade ti fa perdere. ':'In media sei in pareggio. ')+relW(n),cls(e),rel(n));
  // 3. solidità (SQN)
@@ -1295,17 +1309,19 @@ function dashTiles(d,st,s,all){const bt=S.mode==='bt',n=st.n,f1=v=>v.toFixed(1).
  const qw=q==null?'Servono almeno 2 trade con il risultato in R.':(q<1.6?'I risultati sono ancora molto irregolari: il vantaggio si perde in mezzo alle oscillazioni.':q<2.5?'I risultati sono abbastanza regolari rispetto a quanto guadagni.':'Il guadagno è regolare: le oscillazioni pesano poco.')+(few?' Diventa affidabile da 30 trade.':'');
  const t3=`<div class="card dk"><div class="l"><span>Solidità del sistema</span>${rel(n)}</div><div class="v">${q==null?'–':f1(q)} <small>${ql}</small></div><div class="dscale" title="SQN: quanto è grande il guadagno medio rispetto a quanto variano i risultati"><i style="left:${qp}%"></i></div><div class="dscl"><span>debole</span><span class="mid">buono da 2,5</span><span>eccellente</span></div><div class="w">${qw}</div></div>`;
  // 4. sotto il deposito
- const below=bt?-mnR:s.capital-mn,t4=below<=1e-9?T('Sotto il deposito','Mai',bt?'il risultato non è mai sceso sotto zero':`il saldo più basso è ${money(mn,s)}`,bt?'Non sei mai andato sotto zero R.':`Non sei mai sceso sotto il deposito di ${money(s.capital,s)}.`,'win')
-  :T('Sotto il deposito',bt?fR(-below):money(-below,s),bt?`minimo toccato${mnRAt?' il '+fmtDate(mnRAt):''}`:`minimo ${money(mn,s)} · −${pc(below/s.capital*100)}`,
-   (bt?`Il punto più basso è stato ${fR(mnR)}${mnRAt?' il '+fmtDate(mnRAt):''}. `:`Il punto più basso è stato ${money(mn,s)}${mnAt?' il '+fmtDate(mnAt):''}. `)+(bt?(cr>=0?`Ora sei a ${fR(cr)}.`:`Ora sei ancora a ${fR(cr)}.`):(st.bal>=s.capital?`Ora sei ${money(st.bal-s.capital,s)} sopra.`:`Ora sei ${money(s.capital-st.bal,s)} sotto.`)),'loss');
+ const l4=sel||bt?'Sotto lo zero':'Sotto il deposito',below=bt?-mnR:zero-mn,ora=per?'A fine periodo':'Ora';
+ const t4=below<=1e-9?T(l4,'Mai',bt?`il risultato non è mai sceso sotto zero${inP}`:sel?'la somma dei trade filtrati non è mai andata in negativo':`il saldo più basso${inP} è ${money(mn,s)}`,bt||sel?`Non sei mai andato sotto zero${inP}.`:`Non sei mai sceso sotto il deposito di ${money(s.capital,s)}${inP}.`,'win')
+  :T(l4,bt?fR(-below):money(-below,s),bt?`minimo toccato${mnRAt?' il '+fmtDate(mnRAt):''}`:sel?`minimo toccato${mnAt?' il '+fmtDate(mnAt):''}`:`minimo ${money(mn,s)} · −${pc(below/s.capital*100)}`,
+   (bt?`Il punto più basso${inP} è stato ${fR(mnR)}${mnRAt?' il '+fmtDate(mnRAt):''}. `:sel?`Il punto più basso${inP} è stato ${sg(mn)}${mnAt?' il '+fmtDate(mnAt):''}. `:`Il punto più basso${inP} è stato ${money(mn,s)}${mnAt?' il '+fmtDate(mnAt):''}. `)
+   +(bt?`${ora} sei a ${fR(cr)}.`:sel?`${ora} sei a ${sg(bal)}.`:(st.bal>=s.capital?`${ora} sei ${money(st.bal-s.capital,s)} sopra.`:`${ora} sei ${money(s.capital-st.bal,s)} sotto.`)),'loss');
  // 5. dal massimo
- const fmtD=(v,p)=>v<=1e-9?(bt?'0R':money(0,s)):bt?fR(-v):money(-v,s),dpc=(v,p)=>bt?'':v<=1e-9?'0%':'−'+pc(v/p*100);
- let pkMaxAt=s.capital;{let b=s.capital,P0=b,ddm=0;d.forEach(t=>{b+=t.pnl||0;if(b>P0)P0=b;if(P0-b>ddm){ddm=P0-b;pkMaxAt=P0}})}
+ const fmtD=(v,p)=>v<=1e-9?(bt?'0R':money(0,s)):bt?fR(-v):money(-v,s),dpc=(v,p)=>bt||sel||!(p>0)?'':v<=1e-9?'0%':'−'+pc(v/p*100);
+ let pkMaxAt=Math.max(B.peak,B.bal);{let b=B.bal,P0=pkMaxAt,ddm=0;d.forEach(t=>{b+=t.pnl||0;if(b>P0)P0=b;if(P0-b>ddm){ddm=P0-b;pkMaxAt=P0}})}
  const cv1=bt?curDDR:curDD,mx1=bt?ddR:dd;
  const t5=T2('Dal massimo',['ora',fmtD(cv1),cv1>1e-9?'loss':'',dpc(cv1,bt?1:pk)],['peggiore',fmtD(mx1),mx1>1e-9?'loss':'',dpc(mx1,bt?1:pkMaxAt)],
-  (cv1<=1e-9?'Ora sei sul tuo massimo. ':cv1>=mx1-1e-9?'Sei nel calo più profondo finora. ':`Ora sei ${bt?fR(cv1).replace('+',''):money(cv1,s)} sotto il massimo. `)+(mx1>1e-9&&cv1<mx1-1e-9?`Il calo peggiore è stato di ${bt?fR(mx1).replace('+',''):money(mx1,s)}.`:mx1<=1e-9?'Non hai ancora avuto cali.':''));
+  (cv1<=1e-9?`${ora} sei sul tuo massimo. `:cv1>=mx1-1e-9?(per?'A fine periodo sei nel calo più profondo del periodo. ':'Sei nel calo più profondo finora. '):`${ora} sei ${bt?fR(cv1).replace('+',''):money(cv1,s)} sotto il massimo. `)+(mx1>1e-9&&cv1<mx1-1e-9?`Il calo peggiore${inP} è stato di ${bt?fR(mx1).replace('+',''):money(mx1,s)}.`:mx1<=1e-9?(B.kind==='all'?'Non hai ancora avuto cali.':`Nessun calo${inP}.`):'')+(per?' Il massimo conta anche i trade prima del periodo.':''));
  // 6. perdite di fila
- const t6=T2('Perdite di fila',['ora',String(cl),cl?'loss':''],['record',String(st.ml)],cl===0?(st.ml?`Nessuna perdita in corso. Il record è di ${st.ml} di fila.`:'Non hai ancora avuto perdite di fila.'):cl>=st.ml?(cl===1?'Ultimo trade in perdita: è anche il tuo record.':`Stai pareggiando il tuo record di ${st.ml} perdite di fila.`):`${cl} ${cl===1?'perdita':'perdite'} in corso, il record è ${st.ml}.`,'','wide');
+ const t6=T2('Perdite di fila',['ora',String(cl),cl?'loss':''],['record',String(st.ml)],cl===0?(st.ml?`Nessuna perdita in corso. Il record è di ${st.ml} di fila.`:'Non hai ancora avuto perdite di fila.'):cl>=st.ml?(cl===1?'Ultimo trade in perdita: è anche il tuo record.':`Stai pareggiando il tuo record di ${st.ml} perdite di fila.`):`${cl} ${cl===1?'perdita':'perdite'} in corso, il record è ${st.ml}.`+(B.kind==='all'?'':` Conta solo i trade${inP}.`),'','wide');
  // 7. disciplina (live) o setup validi (backtest)
  let t7;
  if(bt){const g=d.filter(t=>t.gridTot),ok=g.filter(t=>t.gridOk).length,v=g.length?ok/g.length*100:null;
@@ -1325,11 +1341,11 @@ function renderDash(d,st,s,all){
  $('ring').style.background=st.n?`conic-gradient(var(--win) ${st.wr*3.6}deg, var(--loss) 0)`:'var(--surface2)';
  $('wrleg').innerHTML=`<span><i style="background:var(--win)"></i>${st.w} win</span><span><i style="background:var(--loss)"></i>${st.l} loss</span><span><i style="background:var(--line2)"></i>${st.be} breakeven</span>`;
  $('wrci').textContent=st.n?(st.n<30?`Con ${st.n} trade il win rate vero può stare tra ${st.ciLo.toFixed(0)}% e ${st.ciHi.toFixed(0)}%. Più trade registri, più la stima si stringe.`:`Win rate stimato tra ${st.ciLo.toFixed(0)}% e ${st.ciHi.toFixed(0)}% (95% di confidenza).`):'Registra il primo trade chiuso per vedere le statistiche.';
- const bt=S.mode==='bt';let cr=0;const rcur=d.map(t=>+(cr+=(t.r||0)).toFixed(2));
- $('eqInfo').innerHTML=bt?`<span class="${cls(st.totR)} num">${fR(st.totR)}</span>`:`<span class="${cls(st.net)} num">${money(st.bal,s)}</span>`;
+ const bt=S.mode==='bt',B=st.base,sel=B.kind==='sel';let cr=B.r;const rcur=d.map(t=>+(cr+=(t.r||0)).toFixed(2));
+ $('eqInfo').innerHTML=bt?`<span class="${cls(st.totR)} num">${fR(cr)}</span>`:sel?`<span class="${cls(st.net)} num">${st.net>=0?'+':''}${money(st.net,s)}</span>`:`<span class="${cls(B.kind==='per'?st.bal-s.capital:st.net)} num">${money(st.bal,s)}</span>`;
  const gold=cv('--acc'),n1=st.curve.length+1,base=v=>({label:'Deposito',data:Array(n1).fill(v),borderColor:cv('--faint'),borderWidth:1.2,borderDash:[3,4],pointRadius:0,fill:false,tension:0});
- chart('cEq',{type:'line',data:{labels:['Inizio',...st.curve.map(c=>fmtDate(c.x))],datasets:[{label:bt?'R':'Saldo',data:bt?[0,...rcur]:[s.capital,...st.curve.map(c=>+c.y.toFixed(2))],borderColor:gold,borderWidth:2,tension:.3,pointRadius:st.curve.length<25?3:0,pointBackgroundColor:gold,fill:true,
-  backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return'transparent';const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,gold+'44');g.addColorStop(1,gold+'00');return g}},base(bt?0:s.capital),...(bt?[]:limLines(n1))]}});
+ chart('cEq',{type:'line',data:{labels:[B.kind==='per'?'Inizio periodo':'Inizio',...st.curve.map(c=>fmtDate(c.x))],datasets:[{label:bt?'R':sel?'Risultato':'Saldo',data:bt?[+B.r.toFixed(2),...rcur]:[+st.bal0.toFixed(2),...st.curve.map(c=>+c.y.toFixed(2))],borderColor:gold,borderWidth:2,tension:.3,pointRadius:st.curve.length<25?3:0,pointBackgroundColor:gold,fill:true,
+  backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return'transparent';const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,gold+'44');g.addColorStop(1,gold+'00');return g}},base(bt||sel?0:s.capital),...(bt||sel?[]:limLines(n1))]}});
  renderCal(d,s,all);
  const act=sortT(all.filter(t=>t.status==='open'||t.status==='plan')).reverse(),rec=d.slice(-5).reverse();
  $('recent').innerHTML=[...act,...rec].slice(0,7).map(t=>rowHTML(t,s)).join('')||'<p class="empty">Ancora nessun trade. Tocca "+ Nuovo trade" per registrare il primo.</p>';

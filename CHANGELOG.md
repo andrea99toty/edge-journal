@@ -3,6 +3,12 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.9.1 — 4 dicembre 2026 · [`versioni/index-v1.9.1.html`](versioni/index-v1.9.1.html)
+- Corretto: con un filtro attivo (es. "Questa settimana") il saldo ripartiva dal deposito e sommava solo i trade filtrati, quindi poteva risultare sotto i 2000 $ anche con il conto in positivo. Errore presente nella Dashboard, nel grafico dell'equity, nel sottotitolo "saldo" di tutte le pagine (Report compreso) e nel drawdown degli Insights
+- Con il solo periodo (settimana, mese, 3 mesi, date) i calcoli partono dal saldo reale a inizio periodo: il riquadro diventa "Saldo a fine periodo" con il risultato del periodo; "Dal massimo" tiene conto anche del massimo raggiunto prima del periodo; il grafico parte da "Inizio periodo"
+- Con altri filtri (sessione, direzione, griglia...) il riquadro diventa "Risultato dei trade filtrati": è la somma dei soli trade filtrati e non il saldo del conto; "Sotto il deposito" diventa "Sotto lo zero" e il grafico parte da zero
+- Il sottotitolo di ogni pagina mostra sempre il saldo reale del conto, qualunque filtro sia attivo
+
 ## v1.9 — 4 dicembre 2026 · [`versioni/index-v1.9.html`](versioni/index-v1.9.html)
 - Dashboard rifatta in tre gruppi (Il vantaggio · Il rischio · Tu), ogni riquadro con una frase in parole che spiega cosa significa il numero e, dove serve, l'affidabilità (Indizio, Probabile, Confermato)
 - Il vantaggio: saldo, vantaggio a trade in R, "Solidità del sistema" (l'SQN spiegato con una barra da debole a eccellente)
