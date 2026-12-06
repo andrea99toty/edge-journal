@@ -3,6 +3,13 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.11 — 7 dicembre 2026 · [`versioni/index-v1.11.html`](versioni/index-v1.11.html)
+- Nuovo selettore di data e ora per entrata e uscita, al posto di quello del browser: data con ‹ › (un giorno), ora con − + (un passo), un pulsante rapido e un piccolo calendario del mese (tocca l'icona accanto al giorno)
+- Il passo dei pulsanti − + è il timeframe di ingresso: si imposta in Impostazioni → Playbook ("Timeframe di ingresso", H1 di partenza) e si può cambiare nel singolo trade ("passo"). Se un giorno entri su M15, i pulsanti si spostano di 15 minuti
+- Si può anche scrivere: "12/2", "12/2/25", "12/2 14", "3/3 9:30" nella data; "14", "1430" o "14:30" nell'ora. L'anno, se manca, è quello già nel campo. Frecce ↑ ↓ = un passo, Pagina su e giù = un giorno
+- Backtest: un trade nuovo parte dalla data e ora dell'ultimo trade compilato (nel replay si va avanti nel tempo); il pulsante rapido è "Come l'ultimo trade" per l'entrata e "Un passo dopo l'entrata" per l'uscita. Live: "Adesso"
+- Accanto a "Uscita" si vede la durata del trade, o un avviso se l'uscita è prima dell'entrata
+
 ## v1.10 — 6 dicembre 2026 · [`versioni/index-v1.10.html`](versioni/index-v1.10.html)
 - Nomi unici per pattern e tipi di target: stesso pattern scritto in due modi (es. "Fase 3" e "Contesto in Fase 3") veniva contato come due cose diverse nel Report
 - Impostazioni → Playbook, nuovo riquadro "Nomi da sistemare": elenca i nomi presenti nei trade ma non più negli elenchi, con quanti trade li usano e il nome simile proposto. "Applica ai trade" (con doppio tocco) li trasforma, solo nella modalità aperta (Live o Backtest)
