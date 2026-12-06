@@ -208,6 +208,8 @@ button{font:inherit;color:inherit}
 .mgd p{margin:0}
 .mg.static{cursor:default}.mg.static:hover{background:none}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}.hgrid .card{margin:0}
+.acmp{width:100%;border-collapse:collapse;font-size:13.5px}.acmp th,.acmp td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}.acmp th{font-size:12px;color:var(--mut);font-weight:600;border-top:0}.acmp td:first-child{color:var(--mut);font-weight:600;width:28%}.acmp td b{font-weight:700}
+.acwrap{overflow-x:auto}@media (max-width:700px){.acmp th:last-child,.acmp td:last-child{display:none}.acmp td:first-child{width:40%}}
 .hnote{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin-top:10px}
 .htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.htiles>div{background:var(--surface2);border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.5}.htiles b{display:block;font-size:13.5px;margin-bottom:2px}
 .lab .chips{margin:8px 0 4px}.labres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.labres>div{background:var(--surface2);border-radius:12px;padding:13px 14px}
@@ -512,7 +514,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .limrow .ft{font-size:12.5px;color:var(--mut)}
 .limrow .ft b{color:var(--fg)}
 .acclist{display:grid;gap:8px}
-.accrow{align-items:center}
+.accrow{align-items:center;flex-wrap:wrap}.accrow .accsame{white-space:nowrap}.accdiff{flex-basis:100%;display:flex;flex-direction:column;gap:6px;padding:8px 0 2px 30px;cursor:default}.accdiff .d{font-size:12px;color:var(--mut)}.accdiff .chips{margin:0}
 .accrow .an{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .accrow .an b{display:inline}
 .accrow .an .pill{margin:0}
@@ -652,8 +654,8 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   </section>
 
   <section class="page" id="p-report" hidden>
-   <div class="rtabs"><div class="seg" id="rTabs"><button data-rt="a">Analisi</button><button data-rt="t">Testa e pattern</button><button data-rt="c">Confronto</button></div></div>
-   <div id="rCmp" hidden></div><div id="rHead" hidden></div>
+   <div class="rtabs"><div class="seg" id="rTabs"><button data-rt="a">Analisi</button><button data-rt="t">Testa e pattern</button><button data-rt="c">Confronto</button><button data-rt="k" id="rtK" hidden>Conti</button></div></div>
+   <div id="rCmp" hidden></div><div id="rHead" hidden></div><div id="rAcc" hidden></div>
    <div id="rAnal">
    <div id="verdicts"></div>
    <h2 style="font:700 17px var(--f-display);margin:22px 0 10px">Strumenti</h2>
@@ -790,7 +792,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   <div class="sec" id="accSec" hidden>
    <h4>Su quali conti <small>il trade si salva una volta sola</small></h4>
    <div class="acclist" id="accBox"></div>
-   <div class="hint">Lotti e profitto del form sono del "conto del form". Per gli altri conti il risultato si calcola da R × rischio del conto; con la matita lo correggi a mano.</div>
+   <div class="hint">Lotti e profitto del form sono del "conto del form". Per gli altri conti il risultato si calcola da R × rischio del conto. Se su un conto hai gestito il trade in un altro modo, tocca «Gestito uguale»: diventa «Gestito diverso» e scrivi uscita e risultato di quel conto.</div>
   </div>
 
   <div class="sec">
@@ -1106,7 +1108,7 @@ function FACT(){const s=settings();return[
 function factOpts(f,all){const seen=new Set();all.forEach(t=>{const v=f.fn(t);if(v!=null)[].concat(v).forEach(x=>seen.add(x))});const base=f.opts||[];return[...base,...[...seen].filter(x=>!base.includes(x)).sort()]}
 const FKEY=()=>'ej5_f_'+S.mode;
 function loadF(){try{const f=JSON.parse(lsGet(FKEY())||'null');if(f&&typeof f==='object')return{period:f.period||'all',from:f.from||'',to:f.to||'',c:f.c||{}}}catch(e){}return{period:'all',from:'',to:'',c:{}}}
-S.F=loadF();S.fpanel=null;S.rtab=['c','t'].includes(lsGet('ej5_rtab'))?lsGet('ej5_rtab'):'a';S.mapSel=null;S.mgSel=null;
+S.F=loadF();S.fpanel=null;S.rtab=['c','t','k'].includes(lsGet('ej5_rtab'))?lsGet('ej5_rtab'):'a';S.mapSel=null;S.mgSel=null;
 function saveF(){lsSet(FKEY(),JSON.stringify(S.F))}
 function setF(fn){fn(S.F);saveF();render()}
 function perRange(F=S.F){const t=new Date();t.setHours(12,0,0,0);
@@ -1222,11 +1224,12 @@ function drawAccts(){const sec=$('accSec');if(!sec||!cur)return;const A=accounts
  const prim=d.net!=null?d.net:(d.rPx!=null?d.rPx*(d.risk??riskAmt(accOf(pr))):null);
  $('accBox').innerHTML=A.filter(a=>!a.archived||ids.includes(a.id)).map(a=>{const on=ids.includes(a.id),isP=on&&a.id===pr,sa=settings('live',a.id),bal=sa.base==='iniziale'?a.cap:balanceOf(sa,editId),lots=lotsFor(bal*a.risk/100,cur.entry,cur.sl,cur.sym,sa);
   let res='';if(on&&closed){if(isP)res=`<span class="av"><b class="${cls(prim)}">${prim==null?'–':money(prim,sa)}</b><small>dal form</small></span>`;
-   else{const ov=cur.apnl&&cur.apnl[a.id]!=null,v=ov?cur.apnl[a.id]:(r!=null?+(r*riskAmt(a)).toFixed(2):null);
-    res=S.accEdit===a.id?`<input class="accov" data-apnl="${esc(a.id)}" inputmode="decimal" value="${v==null?'':px(v)}" placeholder="risultato" aria-label="Risultato su ${esc(a.name)}">`:`<span class="av"><b class="${cls(v)}">${v==null?'–':money(v,sa)}</b><small>${ov?'scritto a mano':r!=null?'a '+fR(r):''}</small></span>`;
-    res+=`<button type="button" class="btn sm ghost" data-accov="${esc(a.id)}" aria-label="${S.accEdit===a.id?'Fatto':'Correggi a mano'}">${S.accEdit===a.id?'Fatto':'✏️'}</button>`}}
+   else{const ov=cur.apnl&&cur.apnl[a.id]!=null,v=ov?cur.apnl[a.id]:(r!=null?+(r*riskAmt(a)).toFixed(2):null),df=cur.adiff&&cur.adiff[a.id];
+    res=df?`<input class="accov" data-apnl="${esc(a.id)}" inputmode="decimal" value="${v==null?'':px(v)}" placeholder="risultato $" aria-label="Risultato su ${esc(a.name)}">`:`<span class="av"><b class="${cls(v)}">${v==null?'–':money(v,sa)}</b><small>${ov?'scritto a mano':r!=null?'a '+fR(r):''}</small></span>`;
+    res+=`<button type="button" class="btn sm ${df?'':'ghost'} accsame" data-accsame="${esc(a.id)}" aria-pressed="${!df}">${df?'Gestito diverso':'Gestito uguale ✓'}</button>`;
+    if(df)res+=`</span><div class="accdiff"><span class="d">Uscita su questo conto</span><span class="chips">${EXITS.map(x=>`<span class="chip ${df.exitType===x?'on':''}" role="button" tabindex="0" data-accx="${esc(a.id)}" data-v="${esc(x)}">${esc(x)}</span>`).join('')}</span><span class="d">Scrivi il risultato in $ di questo conto qui sopra. Il Report confronterà come gestisci lo stesso trade sui conti.</span></div><span hidden>`}}
   return`<div class="gitem accrow ${on?'on':''}" role="checkbox" aria-checked="${on}" tabindex="0" data-acct="${esc(a.id)}"><span class="box">✓</span><span class="an"><i class="adot" style="background:${esc(a.color)}"></i><b>${esc(a.name)}</b>${isP?'<span class="pill">conto del form</span>':''}${a.archived?'<span class="pill">archiviato</span>':''}<span class="d">rischio ${fl(a.risk)}% = ${money(riskAmt(a),sa)}${on&&lots!=null?' · '+fl(lots)+' lotti':''}</span></span><span class="ares">${res}</span></div>`}).join('')}
-function toggleAcct(id){const ids=acctsOf(cur),p0=primOf(cur);if(ids.includes(id)){if(ids.length===1){toast('Il trade deve stare su almeno un conto',1);return}cur.accts=ids.filter(x=>x!==id);if(cur.apnl)delete cur.apnl[id]}else{const A=accounts().map(a=>a.id);cur.accts=[...ids,id].sort((x,y)=>A.indexOf(x)-A.indexOf(y));if(!cur.acct||!ids.includes(cur.acct))cur.acct=ids[0]}
+function toggleAcct(id){const ids=acctsOf(cur),p0=primOf(cur);if(ids.includes(id)){if(ids.length===1){toast('Il trade deve stare su almeno un conto',1);return}cur.accts=ids.filter(x=>x!==id);if(cur.apnl)delete cur.apnl[id];if(cur.adiff){delete cur.adiff[id];if(!Object.keys(cur.adiff).length)delete cur.adiff}}else{const A=accounts().map(a=>a.id);cur.accts=[...ids,id].sort((x,y)=>A.indexOf(x)-A.indexOf(y));if(!cur.acct||!ids.includes(cur.acct))cur.acct=ids[0]}
  if(id===cur._acct0&&cur.accts.includes(id))cur.acct=id;
  cur.acct=primOf(cur);S.accEdit=null;draftSave();calc();
  if(cur.acct!==p0&&(cur.lots!=null||cur.gross!=null))toast(`Lotti e profitto del form ora valgono per ${accOf(cur.acct)?.name||'il conto'}: controllali`)}
@@ -1578,7 +1581,9 @@ function renderCompare(d,s,all){const C=CMP(),facts=FACT(),A=d.filter(t=>matchC(
   <div class="card"><h3><span>Risultato del confronto</span>${hasA||hasB||C.B.rest?'':'<small>scegli almeno una condizione</small>'}</h3>${table}<div class="cverd">${v}</div></div>`}
 function renderReports(d,s,all){
  $$('#rTabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===S.rtab));
- $('rCmp').hidden=S.rtab!=='c';$('rHead').hidden=S.rtab!=='t';$('rAnal').hidden=S.rtab!=='a';
+ const kOk=S.mode==='live'&&accounts().length>1;$('rtK').hidden=!kOk;const rt=S.rtab==='k'&&!kOk?'a':S.rtab;$$('#rTabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===rt));
+ $('rCmp').hidden=rt!=='c';$('rHead').hidden=rt!=='t';$('rAcc').hidden=rt!=='k';$('rAnal').hidden=rt!=='a';
+ if(rt==='k'){renderAccCmp();return}
  if(S.rtab==='c'){renderCompare(d,s,all);return}
  if(S.rtab==='t'){renderHead(d,s);return}
  renderAnalysis(d,s,all);
@@ -1688,6 +1693,34 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
 
 /* ---------- impostazioni ---------- */
 function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+/* v1.15: Report Live, scheda "Conti": confronto fianco a fianco */
+function rOnAcc(t,a){if(a.id===primOf(t))return t.r;if(t.adiff&&t.adiff[a.id]&&t.apnl&&t.apnl[a.id]!=null&&riskAmt(a))return+(t.apnl[a.id]/riskAmt(a)).toFixed(3);return t.r}
+function renderAccCmp(){const el=$('rAcc'),T=rawTrades('live').filter(t=>(t.status||'closed')==='closed'&&t.r!=null),A=accounts().filter(a=>T.some(t=>acctsOf(t).includes(a.id))&&(!a.archived||true));
+ if(A.length<2){el.innerHTML='<div class="card"><p class="empty">Per il confronto servono trade chiusi su almeno due conti.</p></div>';return}
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,mode=a=>{const c={};a.forEach(x=>{if(x)c[x]=(c[x]||0)+1});const k=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];return k||'–'};
+ const GV={A:4,B:3,C:2,D:1},gl=v=>v==null?'–':v>=3.5?'A':v>=2.5?'B':v>=1.5?'C':'D';
+ const col=A.map(a=>{const L=T.filter(t=>acctsOf(t).includes(a.id)),R=L.map(t=>rOnAcc(t,a)),rt=L.reduce((x,t)=>x+(t.rulesTot||0),0),rk=L.reduce((x,t)=>x+(t.rules||[]).length,0),gv=L.filter(t=>GV[t.grade]).map(t=>GV[t.grade]);
+  return{a,n:L.length,r:avg(R),w:R.filter(x=>x>0.05).length,rules:rt?rk/rt*100:null,err:L.filter(t=>(t.mis||[]).length).length,emo:mode(L.map(t=>t.emo)),grade:gl(avg(gv)),diff:L.filter(t=>t.adiff&&t.adiff[a.id]).length}});
+ const row=(lab,f,note)=>`<tr><td>${lab}</td>${col.map(c=>`<td>${f(c)}</td>`).join('')}<td class="mut">${note}</td></tr>`;
+ const tbl=`<div class="acwrap"><table class="acmp"><thead><tr><th></th>${col.map(c=>`<th><i class="adot" style="background:${esc(c.a.color)}"></i> ${esc(c.a.name)}${c.a.archived?' <span class="mut">(archiviato)</span>':''}</th>`).join('')}<th>Cosa dice</th></tr></thead><tbody>
+  ${row('Trade chiusi',c=>`<b>${c.n}</b>`,'Su quanti trade si basa ogni colonna')}
+  ${row('Risultato medio a trade',c=>`<b class="${cls(c.r)}">${fR(c.r)}</b>`,'In R: si confronta anche con capitali diversi')}
+  ${row('Trade vincenti',c=>`<b>${c.w} su ${c.n}</b>`,'Se cambia sugli stessi trade, cambiano le uscite')}
+  ${row('Regole rispettate',c=>`<b>${c.rules==null?'–':Math.round(c.rules)+'%'}</b>`,'Esegui con la stessa disciplina?')}
+  ${row('Trade con errori',c=>`<b>${c.err} su ${c.n}</b>`,'Su un conto sbagli di più o di meno?')}
+  ${row('Emozione prima più frequente',c=>`<b>${esc(c.emo)}</b>`,'Per esempio più ansia sul conto con limiti')}
+  ${row('Voto medio all’esecuzione',c=>`<b>${c.grade}</b>`,'Come giudichi te stesso su ogni conto')}
+  ${row('Gestiti in modo diverso',c=>`<b>${c.diff}</b>`,'Trade con "Gestito diverso" su quel conto')}
+ </tbody></table></div>`;
+ const multi=T.filter(t=>acctsOf(t).length>1),dif=multi.filter(t=>t.adiff&&Object.keys(t.adiff).length),only=T.filter(t=>acctsOf(t).length===1);
+ let sint;if(!multi.length)sint='Nessun trade è su più conti: ogni colonna ha trade diversi, quindi il confronto dice come vanno i conti, non come gestisci lo stesso trade.';
+ else if(!dif.length)sint=`Sui ${multi.length} trade in comune hai gestito tutto allo stesso modo: le differenze tra i conti vengono solo da capitale e rischio.`;
+ else{const per=A.map(a=>{const L=dif.filter(t=>acctsOf(t).includes(a.id));return L.length?`${esc(a.name)} ${fR(avg(L.map(t=>rOnAcc(t,a))))}`:null}).filter(Boolean).join(' · ');
+  sint=`Su ${dif.length} dei ${multi.length} trade in comune hai gestito in modo diverso. Su quei trade, risultato medio: ${per}. <b>${relOf(dif.length)}</b>.`}
+ el.innerHTML=`<p class="hint" style="margin:0 0 12px">Tutti i trade Live chiusi, senza filtri: ogni trade conta in ogni conto su cui è stato fatto. Le viste "un conto alla volta" e "tutti i conti insieme" restano nel selettore Conto.</p>
+  <div class="card"><h3><span>Confronto tra conti</span></h3>${tbl}</div>
+  <div class="hgrid"><div class="card"><h3><span>Stessi trade, gestione diversa</span></h3><div class="htiles"><div><b>In comune</b>${multi.length} trade</div><div><b>Gestione diversa</b>${dif.length} trade</div><div><b>Solo su un conto</b>${only.length} trade</div></div></div>
+  <div class="card"><h3><span>In sintesi</span></h3><div class="hnote" style="margin:0">${sint}</div></div></div>`}
 /* v1.14: Report, scheda "Testa e pattern" (per la modalità aperta) */
 function labState(){if(!S.lab||S.lab.mode!==S.mode){let v={};try{v=JSON.parse(lsGet('ej14_lab_'+S.mode)||'{}')}catch(e){}S.lab={mode:S.mode,sel:v.sel||[],logic:v.logic==='any'?'any':'all'}}return S.lab}
 function labSave(){const L=labState();lsSet('ej14_lab_'+S.mode,JSON.stringify({sel:L.sel,logic:L.logic}))}
@@ -2000,8 +2033,9 @@ function saveTrade(next){if(uploading){toast('Aspetta che finisca il caricamento
  if(!t.plan||t.status==='plan')t.plan={entry:t.entry??null,sl:t.sl??null,lots:t.lots??null,targets:t.targets.map(x=>({p:x.p,pct:x.pct??null})),at:Date.now()};
  if(!t.created)t.created=Date.now();
  if(S.mode==='live'){const A=accounts();t.accts=acctsOf(t).filter(id=>A.some(a=>a.id===id));if(!t.accts.length)t.accts=['main'];t.acct=primOf(t);
-  if(t.apnl){Object.keys(t.apnl).forEach(k=>{if(k===t.acct||!t.accts.includes(k)||t.apnl[k]==null)delete t.apnl[k]});if(!Object.keys(t.apnl).length)delete t.apnl}}
- else{delete t.accts;delete t.acct;delete t.apnl}
+  if(t.apnl){Object.keys(t.apnl).forEach(k=>{if(k===t.acct||!t.accts.includes(k)||t.apnl[k]==null)delete t.apnl[k]});if(!Object.keys(t.apnl).length)delete t.apnl}
+  if(t.adiff){Object.keys(t.adiff).forEach(k=>{if(k===t.acct||!t.accts.includes(k))delete t.adiff[k]});if(!Object.keys(t.adiff).length)delete t.adiff}}
+ else{delete t.accts;delete t.acct;delete t.apnl;delete t.adiff}
  Object.keys(t).forEach(k=>{if(t[k]===undefined)delete t[k]});
  const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
  const keep=new Set(t.imgs.filter(x=>x.id).map(x=>x.id)),gone=origImgs.filter(x=>!keep.has(x));
@@ -2103,6 +2137,11 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='accArch'){archAcc();return}
  if(t.id==='accDel'){twoStep(t,'Tocca di nuovo per eliminare',delAcc);return}
  if(!cur||$('editPane').hidden)return;
+ const asm=t.closest('[data-accsame]');if(asm){const id=asm.dataset.accsame,A=accOf(id);cur.adiff=cur.adiff||{};
+  if(cur.adiff[id]){delete cur.adiff[id];if(cur.apnl)delete cur.apnl[id]}else{const d=derive(cur,fs()),r=d.r??d.rPx;cur.adiff[id]={exitType:cur.exitType||''};if(r!=null&&A){cur.apnl=cur.apnl||{};if(cur.apnl[id]==null)cur.apnl[id]=+(r*riskAmt(A)).toFixed(2)}}
+  if(!Object.keys(cur.adiff).length)delete cur.adiff;draftSave();drawAccts();return}
+ const ax=t.closest('[data-accx]');if(ax){const id=ax.dataset.accx;if(cur.adiff&&cur.adiff[id]){cur.adiff[id].exitType=cur.adiff[id].exitType===ax.dataset.v?'':ax.dataset.v;draftSave();drawAccts()}return}
+ if(t.closest('.accdiff'))return;
  const ov=t.closest('[data-accov]');if(ov){const id=ov.dataset.accov;const ae=document.activeElement;if(ae&&ae.classList.contains('accov'))ae.blur();S.accEdit=S.accEdit===id?null:id;drawAccts();if(S.accEdit){const i=document.querySelector('.accov');if(i){i.focus();i.select()}}return}
  if(t.closest('input,button'))return;
  const ar=t.closest('[data-acct]');if(ar){toggleAcct(ar.dataset.acct);return}
