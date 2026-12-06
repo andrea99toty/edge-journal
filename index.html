@@ -236,6 +236,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 textarea{resize:vertical;line-height:1.5}
 label.l,.lbl{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-bottom:5px}
 .hint{font-size:12px;color:var(--mut);margin-top:4px}
+#nameFix:empty{display:none}#nameFix{margin-top:16px;border:1px solid var(--line2);background:var(--surface2);border-radius:14px;padding:14px 16px}
+#nameFix h4{font-size:13.5px;font-weight:700;margin:0 0 4px}.nfrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.nfrow:first-of-type{border-top:0}.nfrow b{display:block;font-size:13.5px;overflow-wrap:anywhere}.nfrow select{width:100%}.nfact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
 
 .seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{border:0;background:none;padding:7px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
@@ -678,6 +681,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
      <div class="fg" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label class="l" for="sGridMin">Punteggio minimo per un setup valido</label><input id="sGridMin" inputmode="numeric"></div><div><label class="l" for="sPip">Pip predefinito (in prezzo)</label><input id="sPip" inputmode="decimal"><div class="hint">Per gli strumenti senza pip nella lista. Oro: di solito 0,10</div></div><div><label class="l" for="sSleep">Ore di sonno minime (check pre-sessione)</label><input id="sSleep" inputmode="decimal"></div></div>
      <label class="l" for="sTargets" style="margin-top:12px">Tipi di target (uno per riga)</label><textarea id="sTargets" rows="3"></textarea>
      <label class="l" for="sRules" style="margin-top:12px">Regole della checklist (una per riga)</label><textarea id="sRules" rows="6"></textarea>
+     <div id="nameFix"></div>
     </div>
     <div class="card">
      <h3>Le mie frasi <small>il tuo mantra, in cima a ogni pagina</small></h3>
@@ -1647,10 +1651,34 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
  newTrade({status:'plan',sym:$('c_sym').value,entry:e,sl:sl,lots:total,dir:e!=null&&sl!=null&&sl>e?'Short':'Long',targets:C.prs.map(x=>({p:x.p,pct:x.pct,st:'wait'}))})}
 
 /* ---------- impostazioni ---------- */
-function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest'}
+function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+/* v1.10: nomi nei trade che non sono più nelle Impostazioni (pattern e tipi di target) */
+const normName=x=>String(x||'').replace(/\s+/g,' ').trim();
+const tidyLines=v=>String(v||'').split('\n').map(normName).filter(Boolean).join('\n');
+const nKey=x=>normName(x).toLowerCase().replace(/^contesto in /,'');
+function suggestName(n,known){const a=nKey(n);
+ return known.find(x=>nKey(x)===a)||known.find(x=>{const b=nKey(x);return(a.length===b.length&&a.length>4&&a.slice(0,-1)===b.slice(0,-1))||a.startsWith(b+' ')||b.startsWith(a+' ')})||''}
+const NFSEL={};
+function nameIssues(){const s=rawSettings(),T=Object.values(S.docs).filter(v=>v&&v.type==='trade'&&v.mode===S.mode),out=[];
+ [['setups','Pattern',lines(s.setups)],['ttype','Tipo di target',lines(s.targetTypes)]].forEach(([f,lab,known])=>{const cnt={};
+  T.forEach(v=>{const names=f==='setups'?(v.setups||(v.setup?[v.setup]:[])):(v.targets||[]).map(x=>x&&x.type).filter(Boolean);new Set(names).forEach(n=>{if(!known.includes(n))cnt[n]=(cnt[n]||0)+1})});
+  Object.entries(cnt).sort((a,b)=>b[1]-a[1]).forEach(([n,c])=>out.push({f,lab,n,c,known,sug:suggestName(n,known)}))});return out}
+function drawNameFix(){const el=$('nameFix');if(!el)return;const L=nameIssues();
+ if(!L.length){el.innerHTML='';return}
+ el.innerHTML=`<h4>Nomi da sistemare · ${S.mode==='live'?'Live':'Backtest'}</h4><p class="hint" style="margin:0 0 6px">Questi nomi sono nei trade ma non negli elenchi qui sopra (di solito un nome cambiato o scritto in due modi). Il Report li conta come cose diverse: scegli in cosa trasformarli. Valgono solo per i trade ${S.mode==='live'?'Live':'di Backtest'}.</p>`+
+ L.map((x,i)=>{const k=x.f+'|'+x.n,v=k in NFSEL?NFSEL[k]:x.sug;return`<div class="nfrow"><div><b>${esc(x.n)}</b><span class="hint">${x.lab} · in ${x.c} trade</span></div><select data-nf="${esc(k)}" aria-label="Cosa fare con ${esc(x.n)}"><option value="" ${v===''?'selected':''}>Lascia com'è</option>${x.known.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>Diventa: ${esc(o)}</option>`).join('')}<option value="__del" ${v==='__del'?'selected':''}>Togli dai trade</option></select></div>`}).join('')+
+ `<div class="nfact"><button class="btn sm pri" id="nfApply">Applica ai trade</button><span class="hint" style="margin:0">Cambia i trade salvati: prima, se vuoi, fai un backup da "Esporta".</span></div>`}
+function applyNameFix(){const L=nameIssues(),map={setups:{},ttype:{}};
+ L.forEach(x=>{const k=x.f+'|'+x.n,v=k in NFSEL?NFSEL[k]:x.sug;if(v)map[x.f][x.n]=v});
+ if(!Object.keys(map.setups).length&&!Object.keys(map.ttype).length){toast('Nessuna modifica scelta');return}
+ let n=0;Object.entries(S.docs).forEach(([id,v])=>{if(!v||v.type!=='trade'||v.mode!==S.mode)return;let ch=false;const d={...v};
+  const su=v.setups||(v.setup?[v.setup]:[]);if(su.some(x=>map.setups[x])){d.setups=[...new Set(su.map(x=>map.setups[x]||x).filter(x=>x!=='__del'))];ch=true}
+  if((v.targets||[]).some(t=>t&&map.ttype[t.type])){d.targets=v.targets.map(t=>t&&map.ttype[t.type]?{...t,type:map.ttype[t.type]==='__del'?'':map.ttype[t.type]}:t);ch=true}
+  if(ch){put(id,d);n++}});
+ Object.keys(NFSEL).forEach(k=>delete NFSEL[k]);drawNameFix();toast(n?`Aggiornati ${n} trade`:'Nessun trade da aggiornare')}
 function saveSettings(){const cap=P($('sCap').value);if(!cap||cap<=0){toast('Inserisci un capitale valido',1);return}
  {const L=lines($('sMantra').value);if(L.join('\n')!==myQuotes().join('\n'))put('mantra',{type:'mantra',list:L,updated:Date.now()})}
- put('set_'+S.mode,{type:'settings',mode:S.mode,capital:cap,ccy:$('sCcy').value,fx:P($('sFx').value)||1,risk:P($('sRisk').value)||1,daily:P($('sDaily').value)||3,version:$('sVer').value.trim()||'v1',step:P($('sStep').value)||0.01,base:$('sBase').value,instruments:$('sInst').value,setups:$('sSetups').value,rules:$('sRules').value,grid:$('sGrid').value,gridMin:gridMinOf({gridMin:$('sGridMin').value}),sleepMin:P($('sSleep').value)||6,pipSize:P($('sPip').value)||0.1,targetTypes:$('sTargets').value});toast('Impostazioni salvate')}
+ put('set_'+S.mode,{type:'settings',mode:S.mode,capital:cap,ccy:$('sCcy').value,fx:P($('sFx').value)||1,risk:P($('sRisk').value)||1,daily:P($('sDaily').value)||3,version:$('sVer').value.trim()||'v1',step:P($('sStep').value)||0.01,base:$('sBase').value,instruments:$('sInst').value,setups:tidyLines($('sSetups').value),rules:tidyLines($('sRules').value),grid:$('sGrid').value,gridMin:gridMinOf({gridMin:$('sGridMin').value}),sleepMin:P($('sSleep').value)||6,pipSize:P($('sPip').value)||0.1,targetTypes:tidyLines($('sTargets').value)});const sim=L=>{for(let i=0;i<L.length;i++){const m=suggestName(L[i],L.filter((_,j)=>j!==i));if(m)return[L[i],m]}};const dp=sim(lines(tidyLines($('sSetups').value)))||sim(lines(tidyLines($('sTargets').value)));dp?toast(`Salvate. Attenzione: "${dp[0]}" e "${dp[1]}" sembrano lo stesso nome`,1):toast('Impostazioni salvate')}
 
 /* ---------- vista trade ---------- */
 let openViewId=null,editId=null,cur=null,origImgs=[],uploading=0;
@@ -1929,7 +1957,7 @@ $('fileIn').onchange=e=>{[...e.target.files].forEach(addImage);e.target.value=''
 document.addEventListener('paste',e=>{if($('drawerWrap').hidden||$('editPane').hidden)return;const items=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(items.length){e.preventDefault();items.forEach(i=>addImage(i.getAsFile()))}});
 const dr=$('drop');dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('hot')});dr.addEventListener('dragleave',()=>dr.classList.remove('hot'));dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('hot');[...e.dataTransfer.files].forEach(addImage)});
 $('fFrom').addEventListener('change',e=>setF(F=>{F.from=e.target.value}));$('fTo').addEventListener('change',e=>setF(F=>{F.to=e.target.value}));
-$('saveSet').onclick=saveSettings;$('expBtn').onclick=exportData;$('impFile').onchange=importFile;
+$('saveSet').onclick=saveSettings;$('nameFix').addEventListener('change',e=>{const t=e.target.closest('[data-nf]');if(t)NFSEL[t.dataset.nf]=t.value});$('nameFix').addEventListener('click',e=>{const b=e.target.closest('#nfApply');if(b)twoStep(b,'Tocca di nuovo per confermare',applyNameFix)});$('expBtn').onclick=exportData;$('impFile').onchange=importFile;
 {let rt;let wide=window.matchMedia('(min-width:1000px)').matches;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=window.matchMedia('(min-width:1000px)').matches;if(w!==wide){wide=w;render()}},200)})}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1),false));
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render)}catch(e){}
