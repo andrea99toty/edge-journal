@@ -3,6 +3,11 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.15 — 7 dicembre 2026 · [`versioni/index-v1.15.html`](versioni/index-v1.15.html)
+- Più conti, stesso trade gestito in modo diverso: nella sezione "Su quali conti" ogni conto (oltre a quello del form) ha "Gestito uguale ✓", acceso di partenza: risultato calcolato da R × rischio del conto, come prima. Toccandolo diventa "Gestito diverso": scrivi il risultato in $ di quel conto e scegli come sei uscito (campo `adiff` del trade). Niente trade da duplicare
+- La matita per correggere a mano è sostituita da "Gestito diverso"; i risultati già corretti a mano restano
+- Report Live, nuova scheda "Conti" (con almeno due conti): confronto fianco a fianco con trade chiusi, risultato medio in R, vincenti, regole rispettate, trade con errori, emozione più frequente, voto medio e trade gestiti in modo diverso; trade in comune, con gestione diversa e solo su un conto; una frase di sintesi con l'affidabilità. Le viste "tutti i conti" e "un conto alla volta" restano nel selettore Conto
+
 ## v1.14 — 7 dicembre 2026 · [`versioni/index-v1.14.html`](versioni/index-v1.14.html)
 - Report, nuova scheda "Testa e pattern" (tra Analisi e Confronto), separata per Live e Backtest e dentro i filtri della barra. Tutto in R, con l'etichetta Indizio/Probabile/Confermato
 - Laboratorio delle conferme (idea presa dal "Confluence Lab" di Tradovera): tocchi le conferme da mettere insieme ("Tutte insieme" o "Almeno una") e vedi come rendono quei trade contro il resto, con la lettura in parole e l'affidabilità del lato più piccolo. La scelta resta salvata per ogni modalità
