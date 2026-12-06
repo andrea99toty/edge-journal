@@ -268,6 +268,18 @@ label.l,.lbl{display:block;font-size:12px;font-weight:500;color:var(--mut);margi
 .fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .fg .w2{grid-column:span 2}
 .fg .w3{grid-column:1/-1}
+.dtpair{display:flex;flex-wrap:wrap;gap:12px 22px}.dtwrap{flex:1 1 340px;min-width:0;position:relative}
+.dtlab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;min-height:24px}.dtlab .lbl{margin:0}#dtDur{color:var(--fg);font-weight:600}#dtDur.bad{color:var(--loss)}
+.dtstep{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.dtstep select{width:auto;padding:3px 8px;border-radius:8px;font-size:12.5px;font-weight:600}
+.dtp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dtgrp{display:flex;align-items:center;gap:2px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.dtgrp:focus-within{border-color:var(--acc)}.dtgrp input{border:0;background:none;padding:7px 2px;text-align:center;font-weight:600;font-size:14.5px;width:96px;border-radius:8px}.dtgrp input.h{width:58px}
+.dtb{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:9px;background:var(--surface);color:var(--fg);font-size:17px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.dtb:hover{background:var(--acc-soft)}
+.dtwd{font-size:12px;color:var(--mut);font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:7px;cursor:pointer}.dtwd:hover{background:var(--acc-soft);color:var(--fg)}
+.dtcal{position:absolute;z-index:40;top:100%;left:0;margin-top:6px;background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);width:290px}
+.dtcal .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:13.5px}.dtcal .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dtcal .cg span{font-size:11px;color:var(--mut);text-align:center;font-weight:600}.dtcal .cg button{height:34px;border:0;border-radius:8px;background:none;color:var(--fg);font:600 13px var(--f-body);cursor:pointer}
+.dtcal .cg button:hover{background:var(--surface2)}.dtcal .cg button.we{color:var(--faint)}.dtcal .cg button.td{box-shadow:inset 0 0 0 1px var(--line2)}.dtcal .cg button.on{background:var(--acc);color:var(--acc-ink)}
+@media (max-width:600px){.dtb{width:40px;height:40px;flex-basis:40px}.dtcal{width:min(290px,calc(100vw - 48px))}}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{padding:7px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--line);font-size:13px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .chip.on{background:var(--acc-soft);border-color:var(--acc);color:var(--fg)}
@@ -678,7 +690,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
      <h3>Playbook</h3>
      <label class="l" for="sSetups">Setup e conferme (una per riga)</label><textarea id="sSetups" rows="6"></textarea>
      <label class="l" for="sGrid" style="margin-top:12px">Griglia delle conferme (una per riga: titolo | descrizione)</label><textarea id="sGrid" rows="8"></textarea>
-     <div class="fg" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label class="l" for="sGridMin">Punteggio minimo per un setup valido</label><input id="sGridMin" inputmode="numeric"></div><div><label class="l" for="sPip">Pip predefinito (in prezzo)</label><input id="sPip" inputmode="decimal"><div class="hint">Per gli strumenti senza pip nella lista. Oro: di solito 0,10</div></div><div><label class="l" for="sSleep">Ore di sonno minime (check pre-sessione)</label><input id="sSleep" inputmode="decimal"></div></div>
+     <div class="fg" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label class="l" for="sTf">Timeframe di ingresso</label><select id="sTf"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select><div class="hint">Passo dei pulsanti − e + per l'ora di entrata e uscita. Si può cambiare nel singolo trade</div></div><div><label class="l" for="sGridMin">Punteggio minimo per un setup valido</label><input id="sGridMin" inputmode="numeric"></div><div><label class="l" for="sPip">Pip predefinito (in prezzo)</label><input id="sPip" inputmode="decimal"><div class="hint">Per gli strumenti senza pip nella lista. Oro: di solito 0,10</div></div><div><label class="l" for="sSleep">Ore di sonno minime (check pre-sessione)</label><input id="sSleep" inputmode="decimal"></div></div>
      <label class="l" for="sTargets" style="margin-top:12px">Tipi di target (uno per riga)</label><textarea id="sTargets" rows="3"></textarea>
      <label class="l" for="sRules" style="margin-top:12px">Regole della checklist (una per riga)</label><textarea id="sRules" rows="6"></textarea>
      <div id="nameFix"></div>
@@ -744,8 +756,10 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
     <div><label class="l" for="f_sym">Strumento</label><input id="f_sym" data-f="sym" list="dlSym" autocapitalize="characters"></div>
     <div><span class="lbl">Direzione</span><div class="seg" data-seg="dir"><button data-v="Long">Long</button><button data-v="Short">Short</button></div></div>
     <div data-when="plan,open,closed"><label class="l" for="f_lots">Lotti<button type="button" class="linkbtn" id="autoLots">calcola dal rischio</button></label><input id="f_lots" data-f="lots" data-n="1" inputmode="decimal"></div>
-    <div><label class="l" for="f_in">Entrata (data e ora)</label><input type="datetime-local" id="f_in" data-f="in"></div>
-    <div data-when="closed"><label class="l" for="f_out">Uscita (data e ora)</label><input type="datetime-local" id="f_out" data-f="out"></div>
+    <div class="w3 dtpair">
+     <div class="dtwrap"><div class="dtlab"><span class="lbl">Entrata</span><label class="dtstep">passo <select id="f_tf" aria-label="Timeframe di ingresso: passo dei pulsanti − e +"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select></label></div><div class="dtp" data-dt="in"></div><input type="hidden" id="f_in" data-f="in"></div>
+     <div class="dtwrap" data-when="closed"><div class="dtlab"><span class="lbl">Uscita <span id="dtDur"></span></span></div><div class="dtp" data-dt="out"></div><input type="hidden" id="f_out" data-f="out"></div>
+    </div>
     <div><label class="l" for="f_entry">Prezzo di entrata</label><input id="f_entry" data-f="entry" data-n="1" inputmode="decimal" class="mono"></div>
     <div><label class="l" for="f_sl">Stop loss</label><input id="f_sl" data-f="sl" data-n="1" inputmode="decimal" class="mono"></div>
    </div>
@@ -1651,7 +1665,47 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
  newTrade({status:'plan',sym:$('c_sym').value,entry:e,sl:sl,lots:total,dir:e!=null&&sl!=null&&sl>e?'Short':'Long',targets:C.prs.map(x=>({p:x.p,pct:x.pct,st:'wait'}))})}
 
 /* ---------- impostazioni ---------- */
-function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+/* v1.11: data e ora con passo uguale al timeframe di ingresso */
+const TFS={M1:1,M5:5,M15:15,M30:30,H1:60,H4:240,D1:1440};
+const tfOf=s=>s&&TFS[s.tf]?s.tf:'H1';
+const curTf=()=>cur&&TFS[cur.tf]?cur.tf:tfOf(settings());
+const toLoc=d=>ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+const fromLoc=v=>{if(!v)return null;const d=new Date(v.length>10?v:v+'T00:00');return isNaN(d)?null:d};
+const WD=['dom','lun','mar','mer','gio','ven','sab'],MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const durTxt=m=>{m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return(d?d+' g ':'')+h+' h'+(mi?' '+mi+' min':'')};
+function lastBtIn(){const L=rawTrades('bt').filter(t=>t.in&&t.id!==editId).sort((a,b)=>(+b.created||0)-(+a.created||0));return L[0]?L[0].in:null}
+function parseDT(txt,base){const m=String(txt).trim().match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?(?:\s+(\d{1,2})(?:[:.]?(\d{2}))?)?$/);if(!m)return null;
+ const b=base||new Date();let y=m[3]?+m[3]:b.getFullYear();if(y<100)y+=2000;const h=m[4]!=null?+m[4]:b.getHours(),mi=m[5]!=null?+m[5]:(m[4]!=null?0:b.getMinutes());
+ if(h>23||mi>59)return null;const d=new Date(y,+m[2]-1,+m[1],h,mi);return d.getDate()===+m[1]&&d.getMonth()===+m[2]-1?d:null}
+function parseTime(txt){const m=String(txt).trim().match(/^(\d{1,2})(?:[:.]?(\d{2}))?$/);if(!m)return null;const h=+m[1],mi=m[2]?+m[2]:0;return h<24&&mi<60?[h,mi]:null}
+const DTCAL={};
+function dtBase(k){return fromLoc(cur[k])||(k==='out'?fromLoc(cur.in):null)||new Date()}
+function drawDT(){if(!cur)return;['in','out'].forEach(k=>{const w=document.querySelector('#editPane .dtp[data-dt="'+k+'"]');if(!w)return;
+ if(!w.firstChild)w.innerHTML=`<div class="dtgrp"><button type="button" class="dtb" data-dtd="-1" aria-label="Giorno prima">‹</button><span class="dtwd" data-dtcal role="button" tabindex="0" title="Apri il calendario" aria-label="Apri il calendario"></span><input data-dtt="d" inputmode="numeric" placeholder="gg/mm/aaaa" aria-label="Data ${k==='in'?'di entrata':'di uscita'}"><button type="button" class="dtb" data-dtd="1" aria-label="Giorno dopo">›</button></div><div class="dtgrp"><button type="button" class="dtb" data-dts="-1" aria-label="Un passo prima">−</button><input class="h" data-dtt="h" inputmode="numeric" placeholder="hh:mm" aria-label="Ora ${k==='in'?'di entrata':'di uscita'}"><button type="button" class="dtb" data-dts="1" aria-label="Un passo dopo">+</button></div><button type="button" class="btn sm" data-dtq></button><div class="dtcal" hidden></div>`;
+ const d=fromLoc(cur[k]),di=w.querySelector('[data-dtt=d]'),hi=w.querySelector('[data-dtt=h]');
+ if(document.activeElement!==di)di.value=d?pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear():'';
+ if(document.activeElement!==hi)hi.value=d?pad(d.getHours())+':'+pad(d.getMinutes()):'';
+ const wd=w.querySelector('.dtwd');wd.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+(d?WD[d.getDay()]:'');
+ const lb=lastBtIn();w.querySelector('[data-dtq]').textContent=k==='in'?(S.mode==='bt'&&lb?'Come l’ultimo trade':'Adesso'):(S.mode==='bt'?'Un passo dopo l’entrata':'Adesso');
+ const c=w.querySelector('.dtcal');if(DTCAL[k]){c.hidden=false;const M=DTCAL[k],first=new Date(M.getFullYear(),M.getMonth(),1),off=(first.getDay()+6)%7,days=new Date(M.getFullYear(),M.getMonth()+1,0).getDate(),td=ymd(new Date()),sel=d?ymd(d):'';
+  let g='';for(let i=0;i<off;i++)g+='<span></span>';for(let i=1;i<=days;i++){const x=new Date(M.getFullYear(),M.getMonth(),i),y=ymd(x),we=x.getDay()===0||x.getDay()===6;g+=`<button type="button" data-cal="${y}" class="${we?'we ':''}${y===td?'td ':''}${y===sel?'on':''}" aria-label="${i} ${MESI[M.getMonth()]}">${i}</button>`}
+  c.innerHTML=`<div class="ch"><button type="button" class="dtb" data-calm="-1" aria-label="Mese prima">‹</button><span>${MESI[M.getMonth()]} ${M.getFullYear()}</span><button type="button" class="dtb" data-calm="1" aria-label="Mese dopo">›</button></div><div class="cg">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${g}</div>`}else c.hidden=true});
+ const a=fromLoc(cur.in),b=fromLoc(cur.out),du=$('dtDur');if(du){du.className=a&&b&&b<a?'bad':'';du.textContent=a&&b?(b<a?'· prima dell’entrata':'· durata '+durTxt((b-a)/60000)):''}
+ const tf=$('f_tf');if(tf&&document.activeElement!==tf)tf.value=curTf()}
+function setDT(k,d){cur[k]=d?toLoc(d):'';const h=$(k==='in'?'f_in':'f_out');if(h)h.value=cur[k];draftSave();calc();drawDT()}
+function dtClick(t){const w=t.closest('.dtp[data-dt]');if(!w)return false;const k=w.dataset.dt,stepM=TFS[curTf()];
+ const dd=t.closest('[data-dtd]');if(dd){const d=dtBase(k);d.setDate(d.getDate()+ +dd.dataset.dtd);setDT(k,d);return true}
+ const ds=t.closest('[data-dts]');if(ds){const d=dtBase(k);d.setMinutes(d.getMinutes()+ +ds.dataset.dts*stepM);setDT(k,d);return true}
+ if(t.closest('[data-dtq]')){let d;if(k==='in')d=S.mode==='bt'&&lastBtIn()?fromLoc(lastBtIn()):new Date();else if(S.mode==='bt'){d=fromLoc(cur.in)||new Date();d.setMinutes(d.getMinutes()+stepM)}else d=new Date();setDT(k,d);return true}
+ if(t.closest('[data-dtcal]')){if(DTCAL[k])delete DTCAL[k];else{const b=dtBase(k);DTCAL[k]=new Date(b.getFullYear(),b.getMonth(),1)}drawDT();return true}
+ const cm=t.closest('[data-calm]');if(cm){const M=DTCAL[k];DTCAL[k]=new Date(M.getFullYear(),M.getMonth()+ +cm.dataset.calm,1);drawDT();return true}
+ const cd=t.closest('[data-cal]');if(cd){const [y,mo,da]=cd.dataset.cal.split('-').map(Number),b=dtBase(k);delete DTCAL[k];setDT(k,new Date(y,mo-1,da,b.getHours(),b.getMinutes()));return true}
+ return true}
+function dtChange(el){const w=el.closest('.dtp[data-dt]');if(!w||!el.dataset.dtt)return false;const k=w.dataset.dt;
+ if(!el.value.trim()){if(el.dataset.dtt==='d')setDT(k,null);else drawDT();return true}
+ if(el.dataset.dtt==='d'){const d=parseDT(el.value,dtBase(k));if(!d){toast('Data non valida: scrivi per esempio 12/2 o 12/2/2025 14:00',1);drawDT();return true}setDT(k,d)}
+ else{const tm=parseTime(el.value);if(!tm){toast('Ora non valida: scrivi per esempio 14, 1430 o 14:30',1);drawDT();return true}const d=dtBase(k);d.setHours(tm[0],tm[1],0,0);setDT(k,d)}return true}
 /* v1.10: nomi nei trade che non sono più nelle Impostazioni (pattern e tipi di target) */
 const normName=x=>String(x||'').replace(/\s+/g,' ').trim();
 const tidyLines=v=>String(v||'').split('\n').map(normName).filter(Boolean).join('\n');
@@ -1678,7 +1732,7 @@ function applyNameFix(){const L=nameIssues(),map={setups:{},ttype:{}};
  Object.keys(NFSEL).forEach(k=>delete NFSEL[k]);drawNameFix();toast(n?`Aggiornati ${n} trade`:'Nessun trade da aggiornare')}
 function saveSettings(){const cap=P($('sCap').value);if(!cap||cap<=0){toast('Inserisci un capitale valido',1);return}
  {const L=lines($('sMantra').value);if(L.join('\n')!==myQuotes().join('\n'))put('mantra',{type:'mantra',list:L,updated:Date.now()})}
- put('set_'+S.mode,{type:'settings',mode:S.mode,capital:cap,ccy:$('sCcy').value,fx:P($('sFx').value)||1,risk:P($('sRisk').value)||1,daily:P($('sDaily').value)||3,version:$('sVer').value.trim()||'v1',step:P($('sStep').value)||0.01,base:$('sBase').value,instruments:$('sInst').value,setups:tidyLines($('sSetups').value),rules:tidyLines($('sRules').value),grid:$('sGrid').value,gridMin:gridMinOf({gridMin:$('sGridMin').value}),sleepMin:P($('sSleep').value)||6,pipSize:P($('sPip').value)||0.1,targetTypes:tidyLines($('sTargets').value)});const sim=L=>{for(let i=0;i<L.length;i++){const m=suggestName(L[i],L.filter((_,j)=>j!==i));if(m)return[L[i],m]}};const dp=sim(lines(tidyLines($('sSetups').value)))||sim(lines(tidyLines($('sTargets').value)));dp?toast(`Salvate. Attenzione: "${dp[0]}" e "${dp[1]}" sembrano lo stesso nome`,1):toast('Impostazioni salvate')}
+ put('set_'+S.mode,{type:'settings',mode:S.mode,capital:cap,ccy:$('sCcy').value,fx:P($('sFx').value)||1,risk:P($('sRisk').value)||1,daily:P($('sDaily').value)||3,version:$('sVer').value.trim()||'v1',step:P($('sStep').value)||0.01,base:$('sBase').value,instruments:$('sInst').value,setups:tidyLines($('sSetups').value),rules:tidyLines($('sRules').value),grid:$('sGrid').value,gridMin:gridMinOf({gridMin:$('sGridMin').value}),sleepMin:P($('sSleep').value)||6,pipSize:P($('sPip').value)||0.1,targetTypes:tidyLines($('sTargets').value),tf:$('sTf').value});const sim=L=>{for(let i=0;i<L.length;i++){const m=suggestName(L[i],L.filter((_,j)=>j!==i));if(m)return[L[i],m]}};const dp=sim(lines(tidyLines($('sSetups').value)))||sim(lines(tidyLines($('sTargets').value)));dp?toast(`Salvate. Attenzione: "${dp[0]}" e "${dp[1]}" sembrano lo stesso nome`,1):toast('Impostazioni salvate')}
 
 /* ---------- vista trade ---------- */
 let openViewId=null,editId=null,cur=null,origImgs=[],uploading=0;
@@ -1711,7 +1765,7 @@ function openView(id){openViewId=id;$('viewPane').hidden=false;$('editPane').hid
 
 /* ---------- form ---------- */
 function blankTrade(){const s=settings(),n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
- return{quick:S.mode==='bt',status:'closed',sym:instruments(s)[0]?.sym||'XAUUSD',dir:'Long',in:n.toISOString().slice(0,16),out:'',targets:[{p:null,pct:null,st:'wait'}],setups:[],rules:[],mis:[],imgs:[],version:s.version,rating:0,ckd:ymd(new Date())}}
+ return{quick:S.mode==='bt',status:'closed',sym:instruments(s)[0]?.sym||'XAUUSD',dir:'Long',in:(S.mode==='bt'&&lastBtIn())||n.toISOString().slice(0,16),out:'',tf:tfOf(s),targets:[{p:null,pct:null,st:'wait'}],setups:[],rules:[],mis:[],imgs:[],version:s.version,rating:0,ckd:ymd(new Date())}}
 const draftKey=()=>'ej3_draft_'+S.mode;
 let draftT=null;
 function draftSave(){if(!cur||$('editPane').hidden)return;cur._dirty=true;clearTimeout(draftT);draftT=setTimeout(()=>{lsSet(draftKey(),JSON.stringify({editId,cur,at:Date.now()}))},350)}
@@ -1756,7 +1810,7 @@ function openEdit(id,preset,fromDraft){editId=id||null;cur=fromDraft?clone(fromD
  if(cur.quick==null)cur.quick=false;
  if(!cur.targets||!cur.targets.length)cur.targets=[{p:null,pct:null,st:'wait'}];cur.setups=setupsOf(cur);cur.imgs=cur.imgs||[];cur.rules=cur.rules||[];cur.mis=normMis(cur.mis);cur.status=cur.status||'closed';
  origImgs=cur.imgs.filter(x=>x.id).map(x=>x.id);
- $$('#editPane [data-f]').forEach(el=>{const v=cur[el.dataset.f];el.value=v==null?'':(el.dataset.n?px(v):v)});
+ for(const k in DTCAL)delete DTCAL[k];setTimeout(drawDT,0);$$('#editPane [data-f]').forEach(el=>{const v=cur[el.dataset.f];el.value=v==null?'':(el.dataset.n?px(v):v)});
  cur.grid=cur.grid||[];drawChips();drawGrid();drawTPs();drawShots();drawStars();linkBtn();applyStatus();calc();
  $('eTitle').textContent=id?'Modifica trade':'Nuovo trade';$('delTrade').hidden=!id;
  applyQuick();dayToGrid();
@@ -1946,6 +2000,12 @@ const onField=e=>{const el=e.target;if(!cur)return;if(el.dataset.apnl){const v=P
  if(el.dataset.f){cur[el.dataset.f]=el.dataset.n?P(el.value):el.value;if(el.dataset.f==='link')linkBtn();calc();return}
  if(el.dataset.tp!=null){const i=+el.dataset.tp,k=el.dataset.k;cur.targets[i][k]=(k==='st'||k==='type')?el.value:P(el.value);calc()}};
 $('editPane').addEventListener('input',onField);$('editPane').addEventListener('change',onField);
+$('editPane').addEventListener('click',e=>{if(e.target.closest('.dtp[data-dt]')){e.preventDefault();dtClick(e.target)}else if(Object.keys(DTCAL).length){for(const k in DTCAL)delete DTCAL[k];drawDT()}});
+$('editPane').addEventListener('change',e=>{if(e.target.id==='f_tf'&&cur){cur.tf=e.target.value;draftSave();return}dtChange(e.target)});
+$('editPane').addEventListener('keydown',e=>{const el=e.target;if(!el.dataset||!el.dataset.dtt)return;const w=el.closest('.dtp');if(!w)return;
+ if(e.key==='Enter'){e.preventDefault();dtChange(el);return}
+ const mv={ArrowUp:['dts',1],ArrowDown:['dts',-1],PageUp:['dtd',1],PageDown:['dtd',-1]}[e.key];if(!mv)return;e.preventDefault();if(el.value.trim())dtChange(el);
+ const b=w.querySelector(`[data-${mv[0]}="${mv[1]}"]`);if(b)dtClick(b);setTimeout(()=>el.select&&el.select(),0)});
 $('p-calcolatore').addEventListener('input',e=>{const el=e.target;if(el.dataset.pr!=null){C.prs[+el.dataset.pr][el.dataset.k]=P(el.value)}if(el.id==='c_total')C.totalTouched=el.value!=='';if(el.id==='c_entry'||el.id==='c_sl'||el.id==='c_risk')C.totalTouched=false;calcPage(false)});
 $('p-calcolatore').addEventListener('change',()=>calcPage(false));
 $('addTP').onclick=()=>{cur.targets.push({p:null,pct:null,st:'wait'});drawTPs();calc()};
