@@ -206,6 +206,15 @@ button{font:inherit;color:inherit}
 .mg.few .mgl{color:var(--mut);font-weight:500}
 .mgd{padding:4px 0 12px;font-size:13.5px;line-height:1.6;max-width:120ch}
 .mgd p{margin:0}
+.mg.static{cursor:default}.mg.static:hover{background:none}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}.hgrid .card{margin:0}
+.hnote{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin-top:10px}
+.htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.htiles>div{background:var(--surface2);border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.5}.htiles b{display:block;font-size:13.5px;margin-bottom:2px}
+.lab .chips{margin:8px 0 4px}.labres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.labres>div{background:var(--surface2);border-radius:12px;padding:13px 14px}
+.labres>div.sel{background:var(--acc-soft)}.labres span{display:block;font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.03em}.labres b{display:block;font-size:24px;margin:4px 0}.labres small{font-size:12.5px;color:var(--mut)}
+.hdist{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:6px}.hdist>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:12px;font-weight:700}
+.hdist i{display:block;width:100%;border-radius:7px 7px 0 0;min-height:2px}.hdl{display:flex;gap:8px;margin-top:6px}.hdl span{flex:1;text-align:center;font-size:11.5px;color:var(--mut)}
+@media (max-width:900px){.hgrid,.labres{grid-template-columns:minmax(0,1fr)}}
 .cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .cside.picking{border-color:var(--acc)}
 .cconds{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center}
@@ -643,8 +652,8 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   </section>
 
   <section class="page" id="p-report" hidden>
-   <div class="rtabs"><div class="seg" id="rTabs"><button data-rt="a">Analisi</button><button data-rt="c">Confronto</button></div></div>
-   <div id="rCmp" hidden></div>
+   <div class="rtabs"><div class="seg" id="rTabs"><button data-rt="a">Analisi</button><button data-rt="t">Testa e pattern</button><button data-rt="c">Confronto</button></div></div>
+   <div id="rCmp" hidden></div><div id="rHead" hidden></div>
    <div id="rAnal">
    <div id="verdicts"></div>
    <h2 style="font:700 17px var(--f-display);margin:22px 0 10px">Strumenti</h2>
@@ -1097,7 +1106,7 @@ function FACT(){const s=settings();return[
 function factOpts(f,all){const seen=new Set();all.forEach(t=>{const v=f.fn(t);if(v!=null)[].concat(v).forEach(x=>seen.add(x))});const base=f.opts||[];return[...base,...[...seen].filter(x=>!base.includes(x)).sort()]}
 const FKEY=()=>'ej5_f_'+S.mode;
 function loadF(){try{const f=JSON.parse(lsGet(FKEY())||'null');if(f&&typeof f==='object')return{period:f.period||'all',from:f.from||'',to:f.to||'',c:f.c||{}}}catch(e){}return{period:'all',from:'',to:'',c:{}}}
-S.F=loadF();S.fpanel=null;S.rtab=lsGet('ej5_rtab')==='c'?'c':'a';S.mapSel=null;S.mgSel=null;
+S.F=loadF();S.fpanel=null;S.rtab=['c','t'].includes(lsGet('ej5_rtab'))?lsGet('ej5_rtab'):'a';S.mapSel=null;S.mgSel=null;
 function saveF(){lsSet(FKEY(),JSON.stringify(S.F))}
 function setF(fn){fn(S.F);saveF();render()}
 function perRange(F=S.F){const t=new Date();t.setHours(12,0,0,0);
@@ -1569,8 +1578,9 @@ function renderCompare(d,s,all){const C=CMP(),facts=FACT(),A=d.filter(t=>matchC(
   <div class="card"><h3><span>Risultato del confronto</span>${hasA||hasB||C.B.rest?'':'<small>scegli almeno una condizione</small>'}</h3>${table}<div class="cverd">${v}</div></div>`}
 function renderReports(d,s,all){
  $$('#rTabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===S.rtab));
- $('rCmp').hidden=S.rtab!=='c';$('rAnal').hidden=S.rtab==='c';
+ $('rCmp').hidden=S.rtab!=='c';$('rHead').hidden=S.rtab!=='t';$('rAnal').hidden=S.rtab!=='a';
  if(S.rtab==='c'){renderCompare(d,s,all);return}
+ if(S.rtab==='t'){renderHead(d,s);return}
  renderAnalysis(d,s,all);
  renderMonthly(d,s);lastMC=d;renderMC();
  const card=(t,b,sub='')=>`<div class="card"><h3>${t}${sub?`<small>${sub}</small>`:''}</h3>${b}</div>`;
@@ -1678,6 +1688,50 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
 
 /* ---------- impostazioni ---------- */
 function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+/* v1.14: Report, scheda "Testa e pattern" (per la modalità aperta) */
+function labState(){if(!S.lab||S.lab.mode!==S.mode){let v={};try{v=JSON.parse(lsGet('ej14_lab_'+S.mode)||'{}')}catch(e){}S.lab={mode:S.mode,sel:v.sel||[],logic:v.logic==='any'?'any':'all'}}return S.lab}
+function labSave(){const L=labState();lsSet('ej14_lab_'+S.mode,JSON.stringify({sel:L.sel,logic:L.logic}))}
+function renderHead(d,s){const el=$('rHead'),D=d.filter(t=>t.r!=null),rel=n=>{const r=relOf(n);return`<span class="rbadge ${r==='Confermato'?'c':r==='Probabile'?'p':''}">${r}</span>`};
+ if(!D.length){el.innerHTML='<div class="card"><p class="empty">Nessun trade chiuso con i filtri attivi.</p></div>';return}
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,wins=a=>a.filter(x=>x>0.05).length,vin=n=>n+(n===1?' vincente':' vincenti'),stp=n=>n+(n===1?' stop pieno':' stop pieni');
+ const legend=`<div class="mglegend"><span></span><span class="mgaxis"><span>← ti costa</span><span>ti aiuta →</span></span><span></span></div>`;
+ const rows=(G,order)=>{const ks=order?order.filter(k=>G[k]):Object.keys(G).sort((a,b)=>avg(G[b])-avg(G[a]));const mx=Math.max(.5,...ks.map(k=>Math.abs(avg(G[k]))));
+  return legend+ks.map(k=>{const a=G[k],n=a.length,m=avg(a),few=n<2,kind=m>0.05?'good':m<-0.05?'bad':'neutral',mag=Math.min(1,Math.abs(m)/mx);
+   const bar=few?'<em>Pochi dati</em>':`<span class="h l">${m<-0.05?`<i style="width:${Math.max(4,mag*100)}%"></i>`:''}</span><span class="h r">${m>0.05?`<i style="width:${Math.max(4,mag*100)}%"></i>`:''}</span>`;
+   return`<div class="mg static ${few?'few':kind}"><span class="mgl">${esc(k)} <span class="mut" style="font-weight:500">· ${n} trade, ${vin(wins(a))}</span></span><span class="mgb">${bar}</span><span class="mgv">${few?'':fR(m)}</span></div>`}).join('')};
+ const grp=f=>{const G={};D.forEach(t=>{const k=f(t);if(k)(G[k]=G[k]||[]).push(t.r)});return G};
+ const card=(title,n,body,note)=>`<div class="card"><h3><span>${title}</span>${n?rel(n):''}</h3>${body}${note?`<div class="hnote">${note}</div>`:''}</div>`;
+ const C=[];
+ {const G=grp(t=>t.emo),n=Object.values(G).reduce((a,x)=>a+x.length,0);let note='';
+  const ks=Object.keys(G).filter(k=>G[k].length>=2),all0=ks.filter(k=>wins(G[k])===0),big=ks.slice().sort((a,b)=>G[b].length-G[a].length)[0];
+  if(all0.length)note=all0.map(k=>`Nei ${G[k].length} trade aperti con <b>${esc(k.toLowerCase())}</b> non hai mai chiuso in positivo.`).join(' ');
+  if(big)note+=(note?' ':'')+`Con <b>${esc(big.toLowerCase())}</b> hai il campione più grande: ${vin(wins(G[big]))} su ${G[big].length}.`;
+  C.push(card('Emozione prima del trade',n,n?rows(G):'<p class="empty">Nessuna emozione registrata con questi filtri'+(S.mode==='bt'?' (nel modulo Rapido non si compila)':'')+'.</p>',note))}
+ {const G={};D.forEach(t=>{if(t.emo2)(G[t.emo2]=G[t.emo2]||[]).push(t)});const ks=Object.keys(G).sort((a,b)=>G[b].length-G[a].length),n=ks.reduce((a,k)=>a+G[k].length,0);
+  const body=ks.length?`<div class="htiles">${ks.map(k=>{const L=G[k],st=L.filter(t=>t.r<=-0.9).length,w=L.filter(t=>t.r>0.05).length,o=L.length-w-st;return`<div><b>${esc(k)} · ${L.length}</b>${L.length<2?'Una volta sola: troppo poco per dire qualcosa.':`${vin(w)}, ${stp(st)}${o?`, ${o} a pari o in piccola perdita`:''}.`}</div>`}).join('')}</div>`:'<p class="empty">Nessuna emozione "dopo" registrata con questi filtri.</p>';
+  C.push(card('Come esci dal trade',n,body,ks.length?'L’emozione "dopo" accanto al risultato: serve a vedere le ricorrenze, non a giudicarle.':''))}
+ {const mn=gridMinOf(s),k1=`Setup valido (${mn}+ conferme)`,k2=`Sotto la soglia (meno di ${mn})`,G={};D.filter(t=>t.gridTot).forEach(t=>{const k=t.gridOk?k1:k2;(G[k]=G[k]||[]).push(t.r)});const n=Object.values(G).reduce((a,x)=>a+x.length,0),sm=Object.values(G).length===2?Math.min(G[k1].length,G[k2].length):n;
+  C.push(card('Griglia delle conferme',sm,n?rows(G,[k1,k2]):'<p class="empty">Nessun trade con la griglia compilata.</p>'))}
+ {const G={};D.forEach(t=>{const k=t.grade==='A'?'Voto A':t.grade==='B'?'Voto B':(t.grade==='C'||t.grade==='D')?'Voto C e D':null;if(k)(G[k]=G[k]||[]).push(t.r)});const n=Object.values(G).reduce((a,x)=>a+x.length,0);
+  C.push(card('Voto all’esecuzione',n,n?rows(G,['Voto A','Voto B','Voto C e D']):'<p class="empty">Nessun voto all’esecuzione con questi filtri'+(S.mode==='bt'?' (nel modulo Rapido non si compila)':'')+'.</p>'))}
+ {const sl=D.filter(t=>t.exitType==='Stop loss'),slA=sl.filter(t=>t.after),slT=slA.filter(t=>t.after==='tp').length,be=D.filter(t=>t.exitType==='Breakeven'),beA=be.filter(t=>t.after),beS=beA.filter(t=>t.after==='sl').length,beT=beA.filter(t=>t.after==='tp').length;
+  const body=`<div class="htiles"><div><b>Stop pieni · ${sl.length}</b>${slA.length?`${slT} su ${slA.length} poi ${slT===1?'è arrivato':'sono arrivati'} al TP finale.`:'Nessuna risposta a "dopo lo stop".'}${sl.length>slA.length?` <span class="mut">${sl.length-slA.length} senza risposta.</span>`:''}</div><div><b>Breakeven · ${be.length}</b>${beA.length?`${beS} su ${beA.length} volte il prezzo è poi tornato allo stop originale (il BE ti ha protetto)${beT?`; ${beT} è arrivato al TP`:''}.`:'Nessuna risposta a "dopo la tua uscita".'}${be.length>beA.length?` <span class="mut">${be.length-beA.length} senza risposta.</span>`:''}</div></div>`;
+  C.push(card('Dopo l’uscita',slA.length+beA.length,body))}
+ {const B=[['stop pieno',x=>x<=-0.9,'var(--loss)'],['perdita parziale',x=>x>-0.9&&x<-0.1,'var(--loss)'],['a pari',x=>x>=-0.1&&x<=0.1,'var(--line2)'],['0 – 1R',x=>x>0.1&&x<=1,'var(--win)'],['1 – 2R',x=>x>1&&x<=2,'var(--win)'],['oltre 2R',x=>x>2,'var(--win)']].map(([l,f,c])=>[l,D.filter(t=>f(t.r)).length,c]).filter((x,i)=>x[1]||i!==1);
+  const mx=Math.max(...B.map(x=>x[1]),1),worst=Math.min(...D.map(t=>t.r)),big=D.filter(t=>t.r>2).length;
+  const note=`${worst>=-1.15?'Nessuna perdita oltre −1,15R: lo stop viene rispettato. ':`La perdita peggiore è ${fR(worst)}: oltre lo stop previsto. `}${big?`${big} ${big>1?'trade':'trade'} oltre 2R su ${D.length}.`:'Nessun trade oltre 2R.'}`;
+  C.push(card('Distribuzione dei risultati in R',0,`<div class="hdist">${B.map(([l,n,c])=>`<div><span>${n}</span><i style="height:${n/mx*100}%;background:${c};opacity:${n?1:.3}"></i></div>`).join('')}</div><div class="hdl">${B.map(([l])=>`<span>${l}</span>`).join('')}</div>`,note))}
+ const L=labState(),names=[...new Set([...lines(s.setups),...D.flatMap(setupsOf)])].filter(x=>D.some(t=>setupsOf(t).includes(x)));L.sel=L.sel.filter(x=>names.includes(x));
+ const inSel=t=>{const su=setupsOf(t);return L.logic==='all'?L.sel.every(x=>su.includes(x)):L.sel.some(x=>su.includes(x))};
+ const A=L.sel.length?D.filter(inSel):[],Bx=L.sel.length?D.filter(t=>!inSel(t)):[];
+ const box=(lbl,arr,sel)=>{const r=arr.map(t=>t.r),st=r.filter(x=>x<=-0.9).length,w=wins(r),tot=r.reduce((a,x)=>a+x,0),o=arr.length-w-st;return`<div class="${sel?'sel':''}"><span>${lbl} · ${arr.length} trade</span><b class="${cls(avg(r))}">${arr.length?fR(avg(r)):'–'}</b><small>${arr.length?`${vin(w)}, ${st} stop${o?`, ${o} altri`:''} · ${fR(tot)} in totale`:'nessun trade'}</small></div>`};
+ let verdict='Scegli una o più conferme: il journal confronta i trade che le hanno con tutti gli altri, dentro i filtri in alto.';
+ if(L.sel.length&&A.length&&Bx.length){const diff=avg(A.map(t=>t.r))-avg(Bx.map(t=>t.r)),small=Math.min(A.length,Bx.length);verdict=`${Math.abs(diff)<0.1?'Con questa combinazione i trade rendono come gli altri.':diff>0?`Con questa combinazione i trade rendono di più: ${fR(diff)} a trade.`:`Con questa combinazione i trade rendono di meno: ${fR(diff)} a trade.`} <strong>${relOf(small)}</strong>: il lato più piccolo ha ${small} trade.`}
+ else if(L.sel.length)verdict=A.length?'Tutti i trade hanno questa combinazione: non c’è un "resto" con cui confrontarla.':'Nessun trade ha questa combinazione.';
+ const lab=`<div class="card lab"><h3><span>Laboratorio delle conferme</span><span class="seg"><button data-labl="all" class="${L.logic==='all'?'on':''}">Tutte insieme</button><button data-labl="any" class="${L.logic==='any'?'on':''}">Almeno una</button></span></h3><p class="hint" style="margin:0">Tocca le conferme da mettere insieme e guarda come rendono quei trade contro il resto.</p>
+  <div class="chips">${names.map(x=>`<span class="chip ${L.sel.includes(x)?'on':''}" role="button" tabindex="0" data-lab="${esc(x)}">${esc(x)}</span>`).join('')}</div>
+  ${L.sel.length?`<div class="labres">${box('Con la combinazione',A,true)}${box('Il resto dei trade',Bx)}<div><span>Lettura</span><small style="color:var(--fg);font-size:13.5px;line-height:1.55;display:block;margin-top:6px">${verdict}</small></div></div>`:`<div class="hnote">${verdict}</div>`}</div>`;
+ el.innerHTML=`<p class="hint" style="margin:0 0 12px">${S.mode==='live'?'Report Live':'Report Backtest'}: ${D.length} trade chiusi dei filtri in alto. Tutto in R, con l’affidabilità del campione. Le frasi descrivono, non dicono cosa fare.</p>${lab}<div class="hgrid">${C.join('')}</div>`}
 /* v1.13: Insights "Come compili", per la modalità aperta */
 const HFWHY={'ora di uscita':'la durata del trade e il calendario non lo contano bene','tipo di ingresso':'la riga "ingresso" del Report lavora su meno trade','tipo di target':'la riga "tipo di target" non sa quante volte lo raggiungi','dopo l’uscita':'il Report non sa dire se lo stop era troppo stretto o se le uscite ti aiutano','screenshot':'la revisione dei trade (anche col coach) diventa a memoria','MAE':'"Quanto si spingono i trade" lavora su meno trade','MFE':'"Quanto si spingono i trade" lavora su meno trade','link TradingView':'non puoi riaprire il grafico del trade','emozione prima':'la riga "emozione" del Report lavora su meno trade','emozione dopo':'non si vede come esci dai trade','voto':'il confronto "eseguire bene" lavora su meno trade'};
 function renderHowFill(all){const el=$('howFill');if(!el)return;const C=sortT(all.filter(t=>(t.status||'closed')==='closed'));
@@ -1985,6 +2039,8 @@ function importFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;
 /* ---------- eventi ---------- */
 document.addEventListener('click',e=>{const t=e.target;
  const p=t.closest('[data-p]');if(p){go(p.dataset.p);return}
+ const lb=t.closest('[data-lab]');if(lb){const L=labState(),v=lb.dataset.lab;L.sel=L.sel.includes(v)?L.sel.filter(x=>x!==v):[...L.sel,v];labSave();render();return}
+ const ll=t.closest('[data-labl]');if(ll){labState().logic=ll.dataset.labl;labSave();render();return}
  if(t.closest('[data-new]')){newTrade();return}
  const m=t.closest('.modesw button');if(m){setMode(m.dataset.m);return}
  const o=t.closest('[data-open]');if(o&&!t.closest('a')){openView(o.dataset.open);return}

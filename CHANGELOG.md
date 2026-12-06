@@ -3,6 +3,14 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.14 — 7 dicembre 2026 · [`versioni/index-v1.14.html`](versioni/index-v1.14.html)
+- Report, nuova scheda "Testa e pattern" (tra Analisi e Confronto), separata per Live e Backtest e dentro i filtri della barra. Tutto in R, con l'etichetta Indizio/Probabile/Confermato
+- Laboratorio delle conferme (idea presa dal "Confluence Lab" di Tradovera): tocchi le conferme da mettere insieme ("Tutte insieme" o "Almeno una") e vedi come rendono quei trade contro il resto, con la lettura in parole e l'affidabilità del lato più piccolo. La scelta resta salvata per ogni modalità
+- Emozione prima del trade (barre "ti costa / ti aiuta") con una frase sulle ricorrenze; come esci dal trade (emozione dopo accanto al risultato)
+- Griglia: setup valido contro sotto la soglia; voto all'esecuzione A, B, C e D
+- Dopo l'uscita: quanti stop poi sono arrivati al TP e quante volte il breakeven ti ha protetto, con i trade senza risposta
+- Distribuzione dei risultati in R (stop pieno, perdita parziale, a pari, 0–1R, 1–2R, oltre 2R)
+
 ## v1.13 — 7 dicembre 2026 · [`versioni/index-v1.13.html`](versioni/index-v1.13.html)
 - Insights, nuova sezione in cima "Come compili", separata per Live e Backtest (vale la modalità aperta), su tutti i trade chiusi senza filtri
 - Tre numeri: trade compilati per intero, campi che non cambiano mai, nomi da sistemare
