@@ -256,6 +256,12 @@ label.l,.lbl{display:block;font-size:12px;font-weight:500;color:var(--mut);margi
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600;background:var(--surface2);color:var(--mut);margin:2px 3px 2px 0;white-space:nowrap}
 .pill.L{background:var(--win-soft);color:var(--win)}.pill.S{background:var(--loss-soft);color:var(--loss)}
 .pill.st-plan{background:var(--blue-soft);color:var(--blue)}.pill.st-open{background:var(--acc-soft);color:var(--acc)}.pill.st-missed{background:var(--surface2);color:var(--faint);text-decoration:line-through}
+#compBar:empty{display:none}#compBar{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;color:var(--mut)}#compBar b{color:var(--fg);font-weight:600}
+#compBar .cbar{flex:0 0 90px;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}#compBar .cbar i{display:block;height:100%;background:var(--acc);border-radius:3px}#compBar.ok b{color:var(--win)}
+.miss{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600;background:var(--warn-soft,rgba(217,178,95,.15));color:var(--warn,#d9b25f);margin:2px 3px 2px 0}
+#ruleHint .rh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--acc-soft);font-size:13px}#ruleHint .rh span{flex:1 1 260px}
+.afterneed{color:var(--warn,#d9b25f);font-weight:600}
+.todo .row{cursor:pointer}.todo .row .b{margin-top:4px}
 .pill.bad{background:var(--loss-soft);color:var(--loss)}
 
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;justify-content:flex-end}
@@ -389,7 +395,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .ttable .pill{margin:1px 3px 1px 0}
 .tablecard{padding:0;overflow-x:auto}
 .tv{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px;border-radius:12px;background:var(--blue-soft);border:1px solid var(--blue);color:var(--blue);font-weight:600;text-decoration:none;margin-top:12px}
-.footacts{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:calc(-40px - env(safe-area-inset-bottom,0px));background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.footacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;position:sticky;bottom:calc(-40px - env(safe-area-inset-bottom,0px));background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px))}
 .footacts .pri{flex:1}
 
 .vhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}
@@ -596,6 +602,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
     <div class="card"><h3><span id="calH">Calendario P&amp;L</span><span style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-cal="-1" aria-label="Mese precedente">‹</button><small id="calT"></small><button class="btn sm" data-cal="1" aria-label="Mese successivo">›</button></span></h3><div class="calstat" id="calStat" hidden></div><div class="cal" id="cal"></div></div>
     <div class="card"><h3>In corso e recenti</h3><div class="list" id="recent"></div></div>
    </div>
+   <div id="todoBox"></div>
   </section>
 
   <section class="page" id="p-trade" hidden>
@@ -818,12 +825,12 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 
   <div class="sec half" data-full>
    <h4>Contesto di mercato</h4>
-   <div class="sub2">News del giorno</div><div class="chips" data-chips="news"></div>
+   <div class="sub2">News nelle ore dopo l'entrata</div><div class="chips" data-chips="news"></div><div class="hint" style="margin:6px 0 4px">C'era una news importante in arrivo mentre il trade poteva essere ancora aperto? "Nessuna" se no.</div>
   </div>
 
   <div class="sec half" data-when="plan,open,closed" data-full>
    <h4>Regole di esecuzione <small>spunta quelle che hai rispettato</small></h4>
-   <div class="cklist" data-ck="rules"></div>
+   <div class="cklist" data-ck="rules"></div><div id="ruleHint"></div>
    <div class="autochk" id="autoChecks"></div>
   </div>
 
@@ -852,7 +859,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <textarea id="f_notes" data-f="notes" rows="4" placeholder="Cosa ho fatto bene, cosa farò diversamente"></textarea>
   </div>
 
-  <div class="footacts"><button class="btn pri" id="saveTrade">Salva trade</button><button class="btn" id="saveNext" hidden>Salva e nuovo</button><button class="btn danger" id="delTrade">Elimina</button></div>
+  <div class="footacts"><div id="compBar"></div><button class="btn pri" id="saveTrade">Salva trade</button><button class="btn" id="saveNext" hidden>Salva e nuovo</button><button class="btn danger" id="delTrade">Elimina</button></div>
  </div>
 </div></div>
 <datalist id="dlSym"></datalist>
@@ -1366,7 +1373,7 @@ function renderDash(d,st,s,all){
   backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return'transparent';const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,gold+'44');g.addColorStop(1,gold+'00');return g}},base(bt||sel?0:s.capital),...(bt||sel?[]:limLines(n1))]}});
  renderCal(d,s,all);
  const act=sortT(all.filter(t=>t.status==='open'||t.status==='plan')).reverse(),rec=d.slice(-5).reverse();
- $('recent').innerHTML=[...act,...rec].slice(0,7).map(t=>rowHTML(t,s)).join('')||'<p class="empty">Ancora nessun trade. Tocca "+ Nuovo trade" per registrare il primo.</p>';
+ renderTodo(all);$('recent').innerHTML=[...act,...rec].slice(0,7).map(t=>rowHTML(t,s)).join('')||'<p class="empty">Ancora nessun trade. Tocca "+ Nuovo trade" per registrare il primo.</p>';
 }
 /* giorno in cui il trade è stato compilato: dal campo created o dal timestamp nell'id */
 function workDay(t){let ms=Number(t.created)||null;if(ms==null&&/^t[0-9a-z]{9,}$/.test(t.id||''))ms=parseInt(t.id.slice(1,-4),36);if(!ms||ms<1577836800000||ms>Date.now()+864e5)return null;return ymd(new Date(ms))}
@@ -1666,6 +1673,29 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
 
 /* ---------- impostazioni ---------- */
 function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+/* v1.12: compilazione guidata */
+const AFTER_EXITS=['Breakeven','Chiusura manuale','Trailing stop','Stop loss'];
+function missingOf(t){if(!t||(t.status||'closed')!=='closed')return[];const m=[],full=t.mode==='live'&&!t.quick;
+ if(!t.out)m.push('ora di uscita');
+ if(!t.entryType)m.push('tipo di ingresso');
+ if((t.targets||[]).some(x=>x&&x.p!=null&&!x.type))m.push('tipo di target');
+ if(AFTER_EXITS.includes(t.exitType)&&!t.after)m.push('dopo l’uscita');
+ if(full){if(!(t.imgs||[]).length)m.push('screenshot');if(t.mae==null)m.push('MAE');if(t.mfe==null)m.push('MFE');if(!t.link)m.push('link TradingView');if(!t.emo)m.push('emozione prima');if(!t.emo2)m.push('emozione dopo');if(!t.rating)m.push('voto')}
+ return m}
+const compTot=t=>t.mode==='live'&&!t.quick?11:4;
+function drawComp(){const el=$('compBar');if(!el||!cur)return;const t={...cur,mode:S.mode};if((t.status||'closed')!=='closed'){el.innerHTML='';return}
+ const m=missingOf(t),n=compTot(t),k=n-m.length;el.className=m.length?'':'ok';
+ el.innerHTML=m.length?`<span class="cbar"><i style="width:${Math.round(k/n*100)}%"></i></span><b>${k} su ${n}</b><span>mancano: ${m.join(', ')}</span>`:`<b>Trade completo</b><span>tutti i campi utili al Report ci sono</span>`}
+const RULE2MIS=[[/insegu/i,'Inseguito il prezzo, che era già partito'],[/candela trigger|chiusura della candela|conferma/i,'Entrato prima della conferma'],[/lotti|rischio stabilito/i,'Usato più lotti del previsto']];
+const RHNO=new Set();
+function drawRuleHint(){const el=$('ruleHint');if(!el||!cur)return;const rules=lines(settings().rules),on=cur.rules||[],mis=cur.mis||[];
+ if((cur.status||'closed')!=='closed'||!on.length){el.innerHTML='';return}
+ const H=[];rules.filter(r=>!on.includes(r)).forEach(r=>{const mp=RULE2MIS.find(([re])=>re.test(r));if(mp&&!mis.includes(mp[1])&&!RHNO.has(r+'|'+mp[1]))H.push([r,mp[1]])});
+ el.innerHTML=H.map(([r,e])=>`<div class="rh"><span>Non hai spuntato «${esc(r)}». Segno anche l'errore <b>«${esc(e)}»</b>?</span><button type="button" class="btn sm pri" data-rhy="${esc(e)}">Sì, segnalo</button><button type="button" class="btn sm" data-rhn="${esc(r+'|'+e)}">No, è un altro motivo</button></div>`).join('')}
+function lastEntryType(){const L=rawTrades().filter(t=>t.entryType&&t.id!==editId).sort((a,b)=>(+b.created||0)-(+a.created||0));return L[0]?L[0].entryType:undefined}
+function renderTodo(all){const el=$('todoBox');if(!el)return;const L=all.filter(t=>(t.status||'closed')==='closed').map(t=>({t,m:missingOf(t)})).filter(x=>x.m.length).sort((a,b)=>(b.t.in||'').localeCompare(a.t.in||''));
+ if(!L.length){el.innerHTML='';return}
+ el.innerHTML=`<div class="card todo" style="margin-top:14px"><h3>Da completare <small>${L.length} trade · i campi mancanti tolgono dati al Report</small></h3><div class="list">${L.slice(0,6).map(({t,m})=>`<div class="row" data-open="${esc(t.id)}"><div class="a"><b>${fmtDate(t.in)}</b> · ${esc(t.sym||'—')} <span class="pill ${t.dir==='Short'?'S':'L'}">${esc(t.dir||'Long')}</span><div class="b">${m.map(x=>`<span class="miss">${esc(x)}</span>`).join('')}</div></div></div>`).join('')}</div>${L.length>6?`<p class="hint">E altri ${L.length-6}: li trovi aprendo i trade più vecchi.</p>`:''}</div>`}
 /* v1.11: data e ora con passo uguale al timeframe di ingresso */
 const TFS={M1:1,M5:5,M15:15,M30:30,H1:60,H4:240,D1:1440};
 const tfOf=s=>s&&TFS[s.tf]?s.tf:'H1';
@@ -1765,7 +1795,7 @@ function openView(id){openViewId=id;$('viewPane').hidden=false;$('editPane').hid
 
 /* ---------- form ---------- */
 function blankTrade(){const s=settings(),n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
- return{quick:S.mode==='bt',status:'closed',sym:instruments(s)[0]?.sym||'XAUUSD',dir:'Long',in:(S.mode==='bt'&&lastBtIn())||n.toISOString().slice(0,16),out:'',tf:tfOf(s),targets:[{p:null,pct:null,st:'wait'}],setups:[],rules:[],mis:[],imgs:[],version:s.version,rating:0,ckd:ymd(new Date())}}
+ return{quick:S.mode==='bt',status:'closed',sym:instruments(s)[0]?.sym||'XAUUSD',dir:'Long',in:(S.mode==='bt'&&lastBtIn())||n.toISOString().slice(0,16),out:'',tf:tfOf(s),entryType:lastEntryType(),targets:[{p:null,pct:null,st:'wait'}],setups:[],rules:[],mis:[],imgs:[],version:s.version,rating:0,ckd:ymd(new Date())}}
 const draftKey=()=>'ej3_draft_'+S.mode;
 let draftT=null;
 function draftSave(){if(!cur||$('editPane').hidden)return;cur._dirty=true;clearTimeout(draftT);draftT=setTimeout(()=>{lsSet(draftKey(),JSON.stringify({editId,cur,at:Date.now()}))},350)}
@@ -1810,14 +1840,14 @@ function openEdit(id,preset,fromDraft){editId=id||null;cur=fromDraft?clone(fromD
  if(cur.quick==null)cur.quick=false;
  if(!cur.targets||!cur.targets.length)cur.targets=[{p:null,pct:null,st:'wait'}];cur.setups=setupsOf(cur);cur.imgs=cur.imgs||[];cur.rules=cur.rules||[];cur.mis=normMis(cur.mis);cur.status=cur.status||'closed';
  origImgs=cur.imgs.filter(x=>x.id).map(x=>x.id);
- for(const k in DTCAL)delete DTCAL[k];setTimeout(drawDT,0);$$('#editPane [data-f]').forEach(el=>{const v=cur[el.dataset.f];el.value=v==null?'':(el.dataset.n?px(v):v)});
+ for(const k in DTCAL)delete DTCAL[k];RHNO.clear();setTimeout(()=>{drawDT();drawRuleHint();drawComp()},0);$$('#editPane [data-f]').forEach(el=>{const v=cur[el.dataset.f];el.value=v==null?'':(el.dataset.n?px(v):v)});
  cur.grid=cur.grid||[];drawChips();drawGrid();drawTPs();drawShots();drawStars();linkBtn();applyStatus();calc();
  $('eTitle').textContent=id?'Modifica trade':'Nuovo trade';$('delTrade').hidden=!id;
  applyQuick();dayToGrid();
  const dr=fromDraft?null:draftGet();
  $('draftBox').innerHTML=dr&&dr.cur&&dr.editId===(id||null)&&!preset?`<div class="banner" style="margin:6px 0 0"><span>Hai una bozza non salvata di ${ago(Date.now()-dr.at)} fa.</span><span style="display:flex;gap:8px"><button class="btn sm pri" id="draftUse">Riprendi la bozza</button><button class="btn sm ghost" id="draftDrop">Scarta</button></span></div>`:'';
  $('viewPane').hidden=true;$('editPane').hidden=false;openDrawer();$('drawer').scrollTop=0}
-function drawChecks(){const s=settings(),src={rules:lines(s.rules),mis:MIS};
+function drawChecks(){setTimeout(()=>{drawRuleHint();drawComp()},0);const s=settings(),src={rules:lines(s.rules),mis:MIS};
  $$('#editPane [data-ck]').forEach(c=>{const f=c.dataset.ck,sel=cur[f]||[];c.innerHTML=src[f].map(x=>`<div class="gitem ${sel.includes(x)?'on':''}" role="checkbox" aria-checked="${sel.includes(x)}" tabindex="0" data-ckv="${esc(x)}"><span class="box">✓</span><span class="t">${esc(x)}</span></div>`).join('')})}
 function drawChips(){drawChecks();const s=settings(),src={setups:[...new Set([...lines(s.setups),...cur.setups])],rules:[...new Set([...lines(s.rules),...cur.rules])],mis:MIS,exitType:EXITS,entryType:ENTRY,news:NEWS,emo:EMO,emo2:EMO,grade:GRADE,missWhy:MISSWHY};
  $$('#editPane [data-chips]').forEach(c=>{const f=c.dataset.chips,multi=!!c.dataset.multi,sel=multi?(cur[f]||[]):[cur[f]];c.innerHTML=src[f].map(x=>`<span class="chip ${sel.includes(x)?'on':''}" role="button" tabindex="0" data-c="${esc(x)}">${esc(x)}</span>`).join('')});
@@ -1843,8 +1873,8 @@ function drawAfter(){const box=$('afterBox');if(!box)return;const et=cur.exitTyp
  if(['Breakeven','Chiusura manuale','Trailing stop'].includes(et)){q='Dopo la tua uscita, il prezzo ha toccato prima…';opts=[['tp','il TP finale'],['sl','lo stop originale'],['none','nessuno dei due']]}
  else if(et==='Stop loss'){q='Dopo lo stop, il prezzo è arrivato al TP finale?';opts=[['tp','Sì'],['none','No']]}
  const k=(q||'')+cur.after;if(box.dataset.k===k)return;box.dataset.k=k;
- box.innerHTML=q?`<div class="sub2" style="margin-top:4px">${q} <span class="mut" style="font-weight:400">· facoltativo</span></div><div class="chips">${opts.map(([v,l])=>`<span class="chip ${cur.after===v?'on':''}" role="button" tabindex="0" data-after="${v}">${l}</span>`).join('')}</div><div class="hint" style="margin:6px 0 12px">Guarda solo quale livello tocca per primo, poi fermati. Serve a capire se la tua scelta di uscita ti ha aiutato o no.</div>`:''}
-function calc(){syncExit();const s=fs(),d=derive(cur,s),f=v=>v==null?'–':v.toFixed(2).replace('.',',');
+ box.innerHTML=q?`<div class="sub2" style="margin-top:4px">${q} ${cur.after?'':'<span class="afterneed">· serve al Report</span>'}</div><div class="chips">${opts.map(([v,l])=>`<span class="chip ${cur.after===v?'on':''}" role="button" tabindex="0" data-after="${v}">${l}</span>`).join('')}</div><div class="hint" style="margin:6px 0 12px">Guarda solo quale livello tocca per primo, poi fermati. Serve a capire se la tua scelta di uscita ti ha aiutato o no.</div>`:''}
+function calc(){syncExit();setTimeout(drawComp,0);const s=fs(),d=derive(cur,s),f=v=>v==null?'–':v.toFixed(2).replace('.',',');
  $$('#tps .tprow').forEach((row,i)=>{const v=d.R(cur.targets[i]?.p);const el=row.querySelector('.rr');el.textContent=v==null?'–':'1:'+f(v);el.className='rr '+cls(v)});
  const bal=s.base==='iniziale'?s.capital:balanceOf(s,editId);
  const rp=d.risk!=null&&bal?d.risk/bal*100:null;
@@ -1961,9 +1991,11 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='dayEdit'){const c=S.docs[dayId()];S.dayDraft={sleep:c.sleep,energy:c.energy,moods:[...(c.moods||[])],news:[...(c.news||[])],editing:true};renderDay(true);return}
  if(!cur||$('editPane').hidden)return;
  const ck=t.closest('[data-ckv]');if(ck){const f=ck.parentNode.dataset.ck,v=ck.dataset.ckv,a=cur[f]||[];cur[f]=a.includes(v)?a.filter(x=>x!==v):[...a,v];drawChecks();draftSave();return}
+ const ry=t.closest('[data-rhy]');if(ry){const a=cur.mis||[];if(!a.includes(ry.dataset.rhy))cur.mis=[...a,ry.dataset.rhy];drawChecks();draftSave();toast('Errore segnato: lo trovi in Psicologia');return}
+ const rn=t.closest('[data-rhn]');if(rn){RHNO.add(rn.dataset.rhn);drawRuleHint();return}
  const af=t.closest('[data-after]');if(af){cur.after=cur.after===af.dataset.after?'':af.dataset.after;$('afterBox').dataset.k='';drawAfter();draftSave();return}
  const fm=t.closest('[data-fm]');if(fm){cur.quick=fm.dataset.fm==='quick';applyQuick();draftSave();return}
- if(t.closest('[data-after],.chip,.gitem,[data-seg] button,[data-star],[data-deltp],[data-delimg],#useEst,#addTP'))setTimeout(draftSave,0);
+ if(t.closest('[data-after],.chip,.gitem,[data-seg] button,[data-star],[data-deltp],[data-delimg],#useEst,#addTP'))setTimeout(()=>{draftSave();drawComp()},0);
  const ch=t.closest('[data-c]');if(ch){const box=ch.parentNode,f=box.dataset.chips,v=ch.dataset.c;
   if(box.dataset.multi){const a=cur[f]||[];cur[f]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}else cur[f]=cur[f]===v?'':v;if(f==='exitType'){cur._autoBE=false;if(MANUAL_EXIT.includes(v)||!cur[f]){cur.exit=null;['f_exit','f_exit2'].forEach(i=>$(i).value='')}}drawChips();calc();return}
  const gi=t.closest('[data-g]');if(gi){const v=gi.dataset.g,a=cur.grid||[];cur.grid=a.includes(v)?a.filter(x=>x!==v):[...a,v];drawGrid();return}

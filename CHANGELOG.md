@@ -3,6 +3,14 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.12 — 7 dicembre 2026 · [`versioni/index-v1.12.html`](versioni/index-v1.12.html)
+- Compilazione guidata: in fondo al form del trade chiuso una barra dice quanti campi utili al Report ci sono e quali mancano (Live completo: 11 campi; modulo Rapido: 4)
+- Dashboard, nuovo riquadro "Da completare": i trade chiusi con campi mancanti, con l'elenco di cosa manca. Un tocco apre il trade. Non blocca niente
+- Regole ed errori collegati: se hai spuntato almeno una regola e ne lasci senza spunta una che ha un errore corrispondente (inseguire il prezzo, chiusura della candela trigger, lotti), il form chiede se segnare anche l'errore. "No, è un altro motivo" nasconde la domanda per quel trade
+- "Dopo l'uscita": quando serve (stop, breakeven, trailing, chiusura manuale) e non hai risposto, la domanda dice "serve al Report" invece di "facoltativo"
+- Tipo di ingresso ricordato: il nuovo trade parte con lo stesso tipo di ingresso dell'ultimo trade compilato
+- News: la domanda diventa "News nelle ore dopo l'entrata" (prima "News del giorno"). Le scelte e i trade salvati non cambiano
+
 ## v1.11 — 7 dicembre 2026 · [`versioni/index-v1.11.html`](versioni/index-v1.11.html)
 - Nuovo selettore di data e ora per entrata e uscita, al posto di quello del browser: data con ‹ › (un giorno), ora con − + (un passo), un pulsante rapido e un piccolo calendario del mese (tocca l'icona accanto al giorno)
 - Il passo dei pulsanti − + è il timeframe di ingresso: si imposta in Impostazioni → Playbook ("Timeframe di ingresso", H1 di partenza) e si può cambiare nel singolo trade ("passo"). Se un giorno entri su M15, i pulsanti si spostano di 15 minuti
