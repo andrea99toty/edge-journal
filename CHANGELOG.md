@@ -3,6 +3,12 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.10 — 6 dicembre 2026 · [`versioni/index-v1.10.html`](versioni/index-v1.10.html)
+- Nomi unici per pattern e tipi di target: stesso pattern scritto in due modi (es. "Fase 3" e "Contesto in Fase 3") veniva contato come due cose diverse nel Report
+- Impostazioni → Playbook, nuovo riquadro "Nomi da sistemare": elenca i nomi presenti nei trade ma non più negli elenchi, con quanti trade li usano e il nome simile proposto. "Applica ai trade" (con doppio tocco) li trasforma, solo nella modalità aperta (Live o Backtest)
+- Salvando le impostazioni gli spazi doppi nei nomi vengono tolti e, se due nomi dell'elenco sembrano lo stesso, compare un avviso
+- Dati già sistemati il 6/12 (19 trade e le impostazioni): "Fase 1/2/3" → "Contesto in Fase 1/2/3", "Zona di interesse e VOL" → "Zona di interesse", "Fase precedente" tolta o sostituita con la fase giusta, "Liquidità responsabile" → "Liquidità responsabili". Copia dei dati di prima nel database (schema privato `backup`), non nel repository
+
 ## v1.9.1 — 4 dicembre 2026 · [`versioni/index-v1.9.1.html`](versioni/index-v1.9.1.html)
 - Corretto: con un filtro attivo (es. "Questa settimana") il saldo ripartiva dal deposito e sommava solo i trade filtrati, quindi poteva risultare sotto i 2000 $ anche con il conto in positivo. Errore presente nella Dashboard, nel grafico dell'equity, nel sottotitolo "saldo" di tutte le pagine (Report compreso) e nel drawdown degli Insights
 - Con il solo periodo (settimana, mese, 3 mesi, date) i calcoli partono dal saldo reale a inizio periodo: il riquadro diventa "Saldo a fine periodo" con il risultato del periodo; "Dal massimo" tiene conto anche del massimo raggiunto prima del periodo; il grafico parte da "Inizio periodo"
