@@ -3,6 +3,13 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.13 — 7 dicembre 2026 · [`versioni/index-v1.13.html`](versioni/index-v1.13.html)
+- Insights, nuova sezione in cima "Come compili", separata per Live e Backtest (vale la modalità aperta), su tutti i trade chiusi senza filtri
+- Tre numeri: trade compilati per intero, campi che non cambiano mai, nomi da sistemare
+- Un avviso per ogni campo che salti: in quanti trade manca, cosa perde il Report e se sta migliorando o se manca negli ultimi trade di fila. "Vedi i trade" apre l'elenco, un tocco apre il trade
+- Campi che hanno sempre lo stesso valore (news, tipo di ingresso, emozione prima, da 8 trade in su): segnalati, perché così non distinguono i trade
+- Trade in cui una regola collegata a un errore non è spuntata ma l'errore non è segnato; nomi doppi con il collegamento alle Impostazioni; elenco dei campi sempre compilati
+
 ## v1.12 — 7 dicembre 2026 · [`versioni/index-v1.12.html`](versioni/index-v1.12.html)
 - Compilazione guidata: in fondo al form del trade chiuso una barra dice quanti campi utili al Report ci sono e quali mancano (Live completo: 11 campi; modulo Rapido: 4)
 - Dashboard, nuovo riquadro "Da completare": i trade chiusi con campi mancanti, con l'elenco di cosa manca. Un tocco apre il trade. Non blocca niente

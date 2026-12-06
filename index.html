@@ -408,6 +408,11 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .dev{font-size:13px;padding:8px 12px;border-radius:9px;background:var(--loss-soft);color:var(--fg);margin-top:6px}
 .dev.ok{background:var(--win-soft)}
 
+#howFill:empty{display:none}.hf{margin-bottom:16px}.hf .hfk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.hf .hfk>div{background:var(--surface2);border-radius:12px;padding:12px 14px}.hf .hfk span{display:block;font-size:12px;color:var(--mut);font-weight:600}.hf .hfk b{display:block;font-size:22px;margin:2px 0}.hf .hfk small{font-size:12px;color:var(--mut);line-height:1.4;display:block}
+.hfi{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.hfi .dot{flex:0 0 9px;height:9px;border-radius:50%;margin-top:7px}.hfi>div{flex:1;min-width:0;font-size:14px;line-height:1.5}
+.hfi .d{color:var(--mut);font-size:13px}.hfi details{margin-top:6px}.hfi summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--acc)}.hfi .hl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hfi .hl .pill{cursor:pointer}
+@media (max-width:700px){.hf .hfk{grid-template-columns:1fr}}
 .tip{display:flex;gap:12px;padding:13px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-bottom:9px;font-size:14px;line-height:1.55}
 .tip .ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--f-mono)}
 .tip.good .ic{background:var(--win-soft);color:var(--win)}
@@ -661,7 +666,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    </div>
   </section>
 
-  <section class="page" id="p-insights" hidden><div id="tips"></div></section>
+  <section class="page" id="p-insights" hidden><div id="howFill"></div><div id="tips"></div></section>
 
   <section class="page" id="p-review" hidden><div id="weeks"></div></section>
 
@@ -1281,7 +1286,7 @@ function render(){
  if(S.page==='dashboard')renderDash(closed,st,s,all);
  if(S.page==='trade')renderList(all,s);
  if(S.page==='report')renderReports(closed,s,all);
- if(S.page==='insights')renderTips(closed,st,s,all);
+ if(S.page==='insights'){renderHowFill(all);renderTips(closed,st,s,all)}
  if(S.page==='review')renderWeeks(s,all);
  if(S.page==='calcolatore')calcPage(false);
 }
@@ -1673,6 +1678,26 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
 
 /* ---------- impostazioni ---------- */
 function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+/* v1.13: Insights "Come compili", per la modalità aperta */
+const HFWHY={'ora di uscita':'la durata del trade e il calendario non lo contano bene','tipo di ingresso':'la riga "ingresso" del Report lavora su meno trade','tipo di target':'la riga "tipo di target" non sa quante volte lo raggiungi','dopo l’uscita':'il Report non sa dire se lo stop era troppo stretto o se le uscite ti aiutano','screenshot':'la revisione dei trade (anche col coach) diventa a memoria','MAE':'"Quanto si spingono i trade" lavora su meno trade','MFE':'"Quanto si spingono i trade" lavora su meno trade','link TradingView':'non puoi riaprire il grafico del trade','emozione prima':'la riga "emozione" del Report lavora su meno trade','emozione dopo':'non si vede come esci dai trade','voto':'il confronto "eseguire bene" lavora su meno trade'};
+function renderHowFill(all){const el=$('howFill');if(!el)return;const C=sortT(all.filter(t=>(t.status||'closed')==='closed'));
+ if(C.length<3){el.innerHTML='';return}
+ const mode=S.mode==='live'?'Live':'Backtest',rows=C.map(t=>({t,m:missingOf({...t,mode:S.mode})})),full=rows.filter(x=>!x.m.length).length;
+ const pills=L=>`<div class="hl">${L.slice().reverse().map(t=>`<span class="pill" role="button" tabindex="0" data-open="${esc(t.id)}">${fmtDate(t.in)}</span>`).join('')}</div>`;
+ const I=[],item=(c,title,desc,L)=>I.push(`<div class="hfi"><span class="dot" style="background:var(${c})"></span><div><b>${title}</b><div class="d">${desc}</div>${L&&L.length?`<details><summary>Vedi i ${L.length} trade</summary>${pills(L)}</details>`:''}</div></div>`);
+ const cnt={};rows.forEach(x=>x.m.forEach(k=>(cnt[k]=cnt[k]||[]).push(x.t)));
+ Object.entries(cnt).sort((a,b)=>b[1].length-a[1].length).forEach(([k,L])=>{const app=k==='dopo l’uscita'?C.filter(t=>AFTER_EXITS.includes(t.exitType)).length:C.length,last=rows.slice(-10),lm=last.filter(x=>x.m.includes(k)).length;
+  let sk=0;for(let i=rows.length-1;i>=0&&rows[i].m.includes(k);i--)sk++;
+  const trend=L.length>lm&&lm===0&&last.length===10?` Negli ultimi 10 trade lo compili sempre: sta migliorando.`:(sk>=2&&L.length<app?` Manca negli ultimi ${sk} trade di fila.`:'');
+  item(L.length/app>=.5?'--loss':'--warn',`«${k.charAt(0).toUpperCase()+k.slice(1)}» mancante in ${L.length} trade su ${app}`,`Senza questo ${HFWHY[k]||'il Report ha meno dati'}.${trend}`,L)});
+ const consts=[['news','News'],['entryType','Tipo di ingresso'],['emo','Emozione prima']].map(([f,l])=>{const V=C.filter(t=>t[f]);return V.length>=8&&new Set(V.map(t=>t[f])).size===1?[l,V[0][f],V.length]:null}).filter(Boolean);
+ consts.forEach(([l,v,n])=>item('--acc',`${l}: sempre «${esc(v)}» (${n} su ${n})`,`Un campo che non cambia mai non dice niente al Report. Se è davvero sempre così va benissimo; se resta solo sul valore di partenza, vale la pena sceglierlo ogni volta.`));
+ const mm=C.filter(t=>(t.rules||[]).length&&(t.rulesSet||[]).some(r=>{const mp=RULE2MIS.find(([re])=>re.test(r));return mp&&!(t.rules||[]).includes(r)&&!(t.mis||[]).includes(mp[1])}));
+ if(mm.length)item('--warn',`Regole ed errori non coincidono in ${mm.length} trade`,`Una regola collegata a un errore non è spuntata, ma l'errore non è segnato. Dalla v1.12 il form lo chiede da solo; qui trovi i trade di prima.`,mm);
+ const ni=nameIssues().length;if(ni)item('--warn',`${ni} ${ni>1?'nomi da sistemare':'nome da sistemare'} nei pattern o nei tipi di target`,`Lo stesso pattern scritto in due modi viene contato come due cose diverse. <button type="button" class="linkbtn" data-p="impostazioni">Sistemali dalle Impostazioni</button>.`);
+ const always=Object.keys(HFWHY).filter(k=>!cnt[k]&&(S.mode==='live'||['ora di uscita','tipo di ingresso','tipo di target','dopo l’uscita'].includes(k)));
+ if(always.length)item('--win','Sempre compilati: '+always.join(', '),'Bene: su questi campi il Report ha tutti i dati.');
+ el.innerHTML=`<div class="card hf"><h3>Come compili · ${mode} <small>${C.length} trade chiusi, senza filtri</small></h3><div class="hfk"><div><span>Trade compilati per intero</span><b>${full} su ${C.length}</b><small>${full===C.length?'Tutti completi.':'Quelli incompleti sono nel riquadro "Da completare" della Dashboard.'}</small></div><div><span>Campi che non cambiano mai</span><b>${consts.length}</b><small>${consts.length?consts.map(x=>x[0]).join(', '):'Nessuno: i campi distinguono i trade.'}</small></div><div><span>Nomi da sistemare</span><b>${ni}</b><small>${ni?'Pattern o target scritti in due modi.':'Nessun nome doppio.'}</small></div></div>${I.join('')}</div>`}
 /* v1.12: compilazione guidata */
 const AFTER_EXITS=['Breakeven','Chiusura manuale','Trailing stop','Stop loss'];
 function missingOf(t){if(!t||(t.status||'closed')!=='closed')return[];const m=[],full=t.mode==='live'&&!t.quick;
