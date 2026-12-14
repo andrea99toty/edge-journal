@@ -3,6 +3,13 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.17 — 14 dicembre 2026 · [`versioni/index-v1.17.html`](versioni/index-v1.17.html)
+- Report, nuova scheda "E se gestivo diverso" (per Live e Backtest separati, dentro i filtri della barra): gli stessi trade rigiocati con altre gestioni dei TP, tutto in R
+- Gestioni a confronto: la tua gestione reale, tutto al TP1, tutto al TP finale, 50% TP1 · 50% TP2 senza breakeven e con breakeven dopo TP1. Tocchi una gestione e la vedi in oro accanto alla tua (in blu) nel grafico cumulato, con una frase in parole e l'etichetta Indizio/Probabile/Confermato. La scelta resta salvata per ogni modalità
+- Tabella con risultato a trade (barre "ti costa / ti aiuta"), totale, % vincenti e perdite di fila
+- Ricostruzione onesta: contano solo i TP scritti nel trade; un TP è arrivato se preso, se l'MFE l'ha toccato, se "dopo l'uscita" lo dice o, in Backtest, con la risposta della v1.16. Se il dato manca il trade resta fuori, e il riquadro "Su quali trade è calcolato" dice quanti e perché (con l'elenco dei trade esclusi)
+- Sul conto di un trade "gestito diverso" (v1.15) il trade resta fuori: la ricostruzione vale per il conto del form
+
 ## v1.16 — 14 dicembre 2026 · [`versioni/index-v1.16.html`](versioni/index-v1.16.html)
 - Backtest, form del trade chiuso: sotto ogni TP non preso compare la domanda "Prima dello stop originale, il prezzo ci è arrivato?" (Sì · No · Non lo so). Toccando di nuovo la scelta la togli. Non compare quando la risposta è già ovvia: uscita sullo stop pieno o tutto sui TP
 - La risposta resta nel TP del trade (campo `pre`) e si vede nella scheda del trade. Serve alla prossima scheda del Report, "E se gestivo diverso", per ricostruire i trade di backtest senza MFE

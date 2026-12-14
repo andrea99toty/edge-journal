@@ -372,6 +372,23 @@ label.l,.lbl{display:block;font-size:12px;font-weight:500;color:var(--mut);margi
 .tprow .ttype{grid-column:2/-2;font-size:12.5px;padding:7px 10px;margin-top:-2px}
 .tprow .tppre{grid-column:2/-1;display:flex;flex-direction:column;gap:6px;font-size:13px;padding:2px 0 4px}.tprow .tppre .chips{gap:6px}.tprow .tppre .chip{padding:6px 14px}
 .vsec{margin-bottom:18px}
+.mgm .mghead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}.mgm .mghead h3{margin:0}.mgm .mghead p{margin:4px 0 0;max-width:760px}
+.mgpills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.mgpill{text-align:left;border-radius:12px;padding:9px 14px;min-height:44px;background:var(--surface2);border:1px solid var(--line);color:var(--fg);cursor:pointer;font:inherit}
+.mgpill b{display:block;font-size:13.5px}.mgpill span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.mgpill.real{border-color:var(--line2);cursor:default}.mgpill.on{border-color:var(--warn);background:rgba(242,194,107,.12)}
+.mgchart{background:var(--surface2);border-radius:14px;padding:14px 16px 8px}
+.mgleg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut);margin-bottom:6px}.mgleg span{display:flex;align-items:center;gap:8px}.mgleg i{width:16px;height:3px;border-radius:2px;display:block}
+.mgchart svg{width:100%;height:240px;display:block}.mgax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);padding-top:4px}
+.mgread{background:var(--acc-soft);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14px;line-height:1.55}
+.mgtab{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}.mgtab th{text-align:left;font-weight:500;color:var(--mut);padding:8px 8px}.mgtab td{padding:11px 8px;border-top:1px solid var(--line)}
+.mgtab tr.real td{background:var(--surface2)}.mgtab tr.on td{background:rgba(242,194,107,.10)}.mgtab td:first-child{font-weight:600}.mgtab td:first-child small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.mgbar{position:relative;height:10px;background:var(--line);border-radius:5px;min-width:120px}.mgbar::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)}.mgbar i{position:absolute;top:0;height:10px;display:block}
+.mgside{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.mgcov{display:flex;align-items:center;gap:12px;margin:8px 0 10px}.mgcov>div{flex:1;height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}.mgcov>div i{display:block;height:100%;background:var(--win)}
+.mgex{display:flex;justify-content:space-between;gap:12px;background:var(--surface2);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:8px}.mgex b{white-space:nowrap}
+@media (max-width:600px){.mgpills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mgtab{min-width:0}.mgtab th:nth-child(3),.mgtab td:nth-child(3),.mgtab th:nth-child(6),.mgtab td:nth-child(6){display:none}.mgtab td,.mgtab th{padding:10px 6px}}
+.mghow{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5;color:var(--mut)}.mghow li{margin-bottom:6px}.mghow b{color:var(--fg)}
 .vsec > h2{font:700 17px var(--f-display);margin:0 0 4px}
 .vsec > p.hint{margin:0 0 10px}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
@@ -655,8 +672,8 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   </section>
 
   <section class="page" id="p-report" hidden>
-   <div class="rtabs"><div class="seg" id="rTabs"><button data-rt="a">Analisi</button><button data-rt="t">Testa e pattern</button><button data-rt="c">Confronto</button><button data-rt="k" id="rtK" hidden>Conti</button></div></div>
-   <div id="rCmp" hidden></div><div id="rHead" hidden></div><div id="rAcc" hidden></div>
+   <div class="rtabs"><div class="seg" id="rTabs"><button data-rt="a">Analisi</button><button data-rt="t">Testa e pattern</button><button data-rt="c">Confronto</button><button data-rt="k" id="rtK" hidden>Conti</button><button data-rt="g">E se gestivo diverso</button></div></div>
+   <div id="rCmp" hidden></div><div id="rHead" hidden></div><div id="rAcc" hidden></div><div id="rMgmt" hidden></div>
    <div id="rAnal">
    <div id="verdicts"></div>
    <h2 style="font:700 17px var(--f-display);margin:22px 0 10px">Strumenti</h2>
@@ -1109,7 +1126,7 @@ function FACT(){const s=settings();return[
 function factOpts(f,all){const seen=new Set();all.forEach(t=>{const v=f.fn(t);if(v!=null)[].concat(v).forEach(x=>seen.add(x))});const base=f.opts||[];return[...base,...[...seen].filter(x=>!base.includes(x)).sort()]}
 const FKEY=()=>'ej5_f_'+S.mode;
 function loadF(){try{const f=JSON.parse(lsGet(FKEY())||'null');if(f&&typeof f==='object')return{period:f.period||'all',from:f.from||'',to:f.to||'',c:f.c||{}}}catch(e){}return{period:'all',from:'',to:'',c:{}}}
-S.F=loadF();S.fpanel=null;S.rtab=['c','t','k'].includes(lsGet('ej5_rtab'))?lsGet('ej5_rtab'):'a';S.mapSel=null;S.mgSel=null;
+S.F=loadF();S.fpanel=null;S.rtab=['c','t','k','g'].includes(lsGet('ej5_rtab'))?lsGet('ej5_rtab'):'a';S.mapSel=null;S.mgSel=null;
 function saveF(){lsSet(FKEY(),JSON.stringify(S.F))}
 function setF(fn){fn(S.F);saveF();render()}
 function perRange(F=S.F){const t=new Date();t.setHours(12,0,0,0);
@@ -1151,6 +1168,7 @@ function clickFilters(t){
  const fd=t.closest('[data-fdel]');if(fd){twoStep(fd,'Elimina?',()=>{const L=savedF().slice();L.splice(+fd.dataset.fdel,1);put('flt_saved',{type:'filters',list:L,updated:Date.now()})});return true}
  if(t.closest('[data-fsave]')){const name=($('fSaveName').value||'').trim();if(!name){toast('Dai un nome al filtro',1);$('fSaveName').focus();return true}
   const L=savedF().filter(x=>x.name!==name);L.push({name,F:JSON.parse(JSON.stringify(S.F))});put('flt_saved',{type:'filters',list:L,updated:Date.now()});toast('Filtro salvato');return true}
+ const mgs=t.closest('[data-mgs]');if(mgs){lsSet('ej17_mg_'+S.mode,mgs.dataset.mgs);render();return true}
  const rt=t.closest('[data-rt]');if(rt){S.rtab=rt.dataset.rt;lsSet('ej5_rtab',S.rtab);render();return true}
  const mp=t.closest('[data-mf]');if(mp){const k=mp.dataset.mf+'|'+mp.dataset.mv;S.mapSel=S.mapSel===k?null:k;render();return true}
  const see=t.closest('[data-see]');if(see){const [f,...v]=see.dataset.see.split('|');setF(F=>{F.c[f]=[v.join('|')]});S.statusF='closed';go('trade');return true}
@@ -1583,8 +1601,9 @@ function renderCompare(d,s,all){const C=CMP(),facts=FACT(),A=d.filter(t=>matchC(
 function renderReports(d,s,all){
  $$('#rTabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===S.rtab));
  const kOk=S.mode==='live'&&accounts().length>1;$('rtK').hidden=!kOk;const rt=S.rtab==='k'&&!kOk?'a':S.rtab;$$('#rTabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===rt));
- $('rCmp').hidden=rt!=='c';$('rHead').hidden=rt!=='t';$('rAcc').hidden=rt!=='k';$('rAnal').hidden=rt!=='a';
+ $('rCmp').hidden=rt!=='c';$('rHead').hidden=rt!=='t';$('rAcc').hidden=rt!=='k';$('rMgmt').hidden=rt!=='g';$('rAnal').hidden=rt!=='a';
  if(rt==='k'){renderAccCmp();return}
+ if(rt==='g'){renderMgmt(d,s);return}
  if(S.rtab==='c'){renderCompare(d,s,all);return}
  if(S.rtab==='t'){renderHead(d,s);return}
  renderAnalysis(d,s,all);
@@ -1725,6 +1744,40 @@ function renderAccCmp(){const el=$('rAcc'),T=rawTrades('live').filter(t=>(t.stat
 /* v1.14: Report, scheda "Testa e pattern" (per la modalità aperta) */
 function labState(){if(!S.lab||S.lab.mode!==S.mode){let v={};try{v=JSON.parse(lsGet('ej14_lab_'+S.mode)||'{}')}catch(e){}S.lab={mode:S.mode,sel:v.sel||[],logic:v.logic==='any'?'any':'all'}}return S.lab}
 function labSave(){const L=labState();lsSet('ej14_lab_'+S.mode,JSON.stringify({sel:L.sel,logic:L.logic}))}
+/* v1.17: "E se gestivo diverso" - gli stessi trade rigiocati con altre gestioni dei TP, in R */
+const MGS=[{id:'real',n:'La tua gestione',sub:'Come hai gestito davvero'},{id:'tp1',n:'Tutto al TP1',sub:'100% chiuso al TP1'},{id:'tpf',n:'Tutto al TP finale',sub:'100% all’ultimo TP, stop fermo'},{id:'half',n:'50% TP1 · 50% TP2',sub:'Senza breakeven'},{id:'halfbe',n:'50% TP1 · 50% TP2',sub:'Con breakeven dopo TP1'}];
+function reachOf(t){const tps=(t.targets||[]).filter(x=>x&&x.p!=null).map(x=>({...x,R:legR(t,x.p)})).filter(x=>x.R!=null&&x.R>0).sort((a,b)=>a.R-b.R),mR=t.mfe!=null?legR(t,t.mfe):null;
+ const reach=tps.map(x=>{if(x.st==='hit')return true;if(x.pre==='si')return true;if(x.pre==='no')return false;if(mR!=null&&mR>=x.R-1e-9)return true;if(t.exitType==='Stop loss')return false;if(t.after==='sl')return false;if(t.after==='tp')return true;return null});
+ for(let i=reach.length-2;i>=0;i--)if(reach[i]==null&&reach[i+1]===true)reach[i]=true;
+ for(let i=1;i<reach.length;i++)if(reach[i]==null&&reach[i-1]===false)reach[i]=false;
+ return{tps,reach}}
+function mgOf(t,c){if(c&&c!=='all'&&t.adiff&&t.adiff[c])return{why:'conto'};const real=realR(t)??t.r;if(real==null)return{why:'dato'};const{tps,reach}=reachOf(t);if(tps.length<2)return{why:'tp1'};
+ const r0=reach[0],r1=reach[1],rf=reach[reach.length-1];if(r0==null||r1==null||rf==null)return{why:'dato'};
+ const R1=tps[0].R,R2=tps[1].R,Rf=tps[tps.length-1].R;
+ return{v:{real,tp1:r0?R1:-1,tpf:rf?Rf:-1,half:.5*(r0?R1:-1)+.5*(r1?R2:-1),halfbe:r0?.5*R1+.5*(r1?R2:0):-1}}}
+function renderMgmt(d,s){const el=$('rMgmt'),D=d.filter(t=>(t.status||'closed')==='closed'&&t.r!=null),c=curAcc(),bt=S.mode==='bt';
+ if(!D.length){el.innerHTML='<div class="card"><p class="empty">Nessun trade chiuso con i filtri attivi.</p></div>';return}
+ const ok=[],ex={tp1:[],dato:[],conto:[]};D.slice().sort((a,b)=>(a.in||'').localeCompare(b.in||'')).forEach(t=>{const m=mgOf(t,c);if(m.v)ok.push({t,v:m.v});else ex[m.why].push(t)});
+ let sel=lsGet('ej17_mg_'+S.mode);if(!MGS.some(x=>x.id===sel)||sel==='real')sel='tp1';
+ const n=ok.length,r=relOf(n),badge=`<span class="rbadge ${r==='Confermato'?'c':r==='Probabile'?'p':''}">${r} · ${n} trade</span>`;
+ const exRows=[[ex.tp1,'Un solo TP pianificato: non c’è niente da dividere'],[ex.dato,bt?'Manca la risposta "ci è arrivato prima dello stop?" su un TP non preso':'Manca MFE o "dopo l’uscita": non si sa se il TP arrivava prima dello stop'],[ex.conto,'Gestito diverso su questo conto: la ricostruzione vale per il conto del form']].filter(x=>x[0].length);
+ const pills=L=>`<div class="hl" style="margin-top:6px">${L.slice().reverse().map(t=>`<span class="pill" role="button" tabindex="0" data-open="${esc(t.id)}">${fmtDate(t.in)}</span>`).join('')}</div>`;
+ const side=`<div class="mgside"><div class="card"><h3>Su quali trade è calcolato</h3><div class="mgcov"><div><i style="width:${D.length?n/D.length*100:0}%"></i></div><b>${n} di ${D.length}</b></div>${exRows.length?exRows.map(([L,l])=>`<div class="mgex"><span>${l}</span><b>${L.length} trade</b></div>`).join('')+`<details><summary class="hint" style="cursor:pointer">Vedi i trade esclusi</summary>${exRows.map(([L,l])=>`<p class="hint" style="margin:8px 0 0">${l}</p>${pills(L)}`).join('')}</details>`:'<p class="hint" style="margin:0">Tutti i trade chiusi con i filtri attivi sono ricostruiti.</p>'}</div>
+  <div class="card"><h3>Come viene ricostruito un trade</h3><ol class="mghow"><li>Contano solo i TP scritti nel trade, quelli pianificati all’entrata. Nessun livello nato dopo.</li><li>Un TP è arrivato se l’hai preso, o se l’<b>MFE</b> lo ha toccato prima della tua uscita.</li><li>Se eri già uscito decide <b>"dopo l’uscita"</b>: quale tra TP finale e stop originale è stato toccato per primo.</li><li>In Backtest vale la tua risposta a <b>"ci è arrivato prima dello stop?"</b> sui TP non presi.</li><li>Se nessuno dei tre lo dice, il trade resta fuori: niente stime. Risultati in R dai prezzi, senza commissioni e swap.</li></ol></div></div>`;
+ const head=`<div class="mghead"><div><h3>E se gestivo diverso?</h3><p class="hint">Gli stessi trade, rigiocati con altre gestioni dei target. Tutto in R, così il rischio a trade non cambia il confronto. Descrive cosa sarebbe successo, non dice quale gestione usare.</p></div>${n?badge:''}</div>`;
+ if(n<2){el.innerHTML=`<div class="card mgm">${head}<p class="empty" style="margin-top:12px">${n?'Un solo trade ricostruibile':'Nessun trade ricostruibile'} con i filtri attivi: servono almeno 2 TP e i dati per sapere se il TP2 arrivava prima dello stop.</p></div>`+side;return}
+ const st=MGS.map(m=>{const a=ok.map(o=>o.v[m.id]);let cum=0,run=0,worst=0;const path=[0];a.forEach(v=>{cum+=v;path.push(cum);run=v<-0.05?run+1:0;worst=Math.max(worst,run)});return{...m,a,tot:cum,mean:cum/a.length,win:a.filter(v=>v>0.05).length,streak:worst,path}});
+ const real=st[0],S1=st.find(x=>x.id===sel),all=st.flatMap(x=>x.path),hi=Math.max(1,...all),lo=Math.min(-1,...all),Y=v=>10+(hi-v)/(hi-lo)*220,X=i=>i*800/n;
+ const line=(x,col,w,op)=>`<polyline points="${x.path.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+ const svg=`<svg viewBox="0 0 800 240" preserveAspectRatio="none" role="img" aria-label="Risultato cumulato in R della tua gestione e di ${esc(S1.n)}"><line x1="0" x2="800" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line2)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>${st.filter(x=>x.id!=='real'&&x.id!==sel).map(x=>line(x,'var(--line2)',1.2,.7)).join('')}${line(real,'var(--acc)',2.5,1)}${line(S1,'var(--warn)',2.5,1)}</svg>`;
+ const nm=x=>x.id.startsWith('half')?`${x.n} (${x.sub.charAt(0).toLowerCase()+x.sub.slice(1)})`:x.n,diff=S1.mean-real.mean,how=Math.abs(diff)<0.05?'praticamente come':diff>0?'più':'meno';
+ const read=`Su questi ${n} trade, <b>${esc(nm(S1))}</b> avrebbe reso ${how} della tua gestione: <b>${fR(S1.mean)}</b> a trade contro <b>${fR(real.mean)}</b>${Math.abs(diff)>=0.05?` (${fR(S1.tot-real.tot)} in totale)`:''}. ${r==='Indizio'?'Con meno di 10 trade è solo un indizio: la differenza può cambiare con i prossimi.':r==='Probabile'?'Con meno di 30 trade è probabile, non ancora confermato.':'Il campione è ampio: la differenza è confermata.'}`;
+ const mx=Math.max(.3,...st.map(x=>Math.abs(x.mean)));
+ const rows=st.map(x=>{const w=Math.min(50,Math.abs(x.mean)/mx*50),pos=x.mean>=0;return`<tr class="${x.id==='real'?'real':x.id===sel?'on':''}"><td>${esc(x.n)}<small>${esc(x.sub)}</small></td><td class="${cls(x.mean)}" style="font-weight:600">${fR(x.mean)}</td><td><div class="mgbar"><i style="${pos?'left':'right'}:50%;width:${w}%;background:var(--${pos?'win':'loss'});border-radius:${pos?'0 5px 5px 0':'5px 0 0 5px'}"></i></div></td><td>${fR(x.tot)}</td><td>${Math.round(x.win/n*100)}%</td><td>${x.streak}</td></tr>`}).join('');
+ el.innerHTML=`<div class="card mgm">${head}<div class="mgpills">${st.map(x=>`<button class="mgpill ${x.id==='real'?'real':x.id===sel?'on':''}" ${x.id==='real'?'disabled':`data-mgs="${x.id}"`}><b>${esc(x.n)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>
+  <div class="mgchart"><div class="mgleg"><span><i style="background:var(--acc)"></i>La tua gestione</span><span style="color:var(--warn)"><i style="background:var(--warn)"></i>${esc(nm(S1))}</span></div>${svg}<div class="mgax"><span>0R · primo trade</span><span>trade n. ${n}</span></div></div>
+  <div class="mgread">${read}</div>
+  <div style="overflow-x:auto"><table class="mgtab"><thead><tr><th>Gestione</th><th>A trade</th><th style="width:30%">← ti costa · ti aiuta →</th><th>Totale</th><th>Vincenti</th><th>Perdite di fila</th></tr></thead><tbody>${rows}</tbody></table></div></div>`+side}
 function renderHead(d,s){const el=$('rHead'),D=d.filter(t=>t.r!=null),rel=n=>{const r=relOf(n);return`<span class="rbadge ${r==='Confermato'?'c':r==='Probabile'?'p':''}">${r}</span>`};
  if(!D.length){el.innerHTML='<div class="card"><p class="empty">Nessun trade chiuso con i filtri attivi.</p></div>';return}
  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,wins=a=>a.filter(x=>x>0.05).length,vin=n=>n+(n===1?' vincente':' vincenti'),stp=n=>n+(n===1?' stop pieno':' stop pieni');
