@@ -3,6 +3,10 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.16 — 14 dicembre 2026 · [`versioni/index-v1.16.html`](versioni/index-v1.16.html)
+- Backtest, form del trade chiuso: sotto ogni TP non preso compare la domanda "Prima dello stop originale, il prezzo ci è arrivato?" (Sì · No · Non lo so). Toccando di nuovo la scelta la togli. Non compare quando la risposta è già ovvia: uscita sullo stop pieno o tutto sui TP
+- La risposta resta nel TP del trade (campo `pre`) e si vede nella scheda del trade. Serve alla prossima scheda del Report, "E se gestivo diverso", per ricostruire i trade di backtest senza MFE
+
 ## v1.15 — 7 dicembre 2026 · [`versioni/index-v1.15.html`](versioni/index-v1.15.html)
 - Più conti, stesso trade gestito in modo diverso: nella sezione "Su quali conti" ogni conto (oltre a quello del form) ha "Gestito uguale ✓", acceso di partenza: risultato calcolato da R × rischio del conto, come prima. Toccandolo diventa "Gestito diverso": scrivi il risultato in $ di quel conto e scegli come sei uscito (campo `adiff` del trade). Niente trade da duplicare
 - La matita per correggere a mano è sostituita da "Gestito diverso"; i risultati già corretti a mano restano

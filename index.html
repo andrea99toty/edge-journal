@@ -370,6 +370,7 @@ label.l,.lbl{display:block;font-size:12px;font-weight:500;color:var(--mut);margi
 .verdict{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:var(--r);padding:12px 16px;margin-bottom:14px;font-size:14px}
 .verdict.ok{background:var(--win-soft);border:1px solid var(--win)}.verdict.no{background:var(--loss-soft);border:1px solid var(--loss)}
 .tprow .ttype{grid-column:2/-2;font-size:12.5px;padding:7px 10px;margin-top:-2px}
+.tprow .tppre{grid-column:2/-1;display:flex;flex-direction:column;gap:6px;font-size:13px;padding:2px 0 4px}.tprow .tppre .chips{gap:6px}.tprow .tppre .chip{padding:6px 14px}
 .vsec{margin-bottom:18px}
 .vsec > h2{font:700 17px var(--f-display);margin:0 0 4px}
 .vsec > p.hint{margin:0 0 10px}
@@ -1795,7 +1796,7 @@ function missingOf(t){if(!t||(t.status||'closed')!=='closed')return[];const m=[]
  if(full){if(!(t.imgs||[]).length)m.push('screenshot');if(t.mae==null)m.push('MAE');if(t.mfe==null)m.push('MFE');if(!t.link)m.push('link TradingView');if(!t.emo)m.push('emozione prima');if(!t.emo2)m.push('emozione dopo');if(!t.rating)m.push('voto')}
  return m}
 const compTot=t=>t.mode==='live'&&!t.quick?11:4;
-function drawComp(){const el=$('compBar');if(!el||!cur)return;const t={...cur,mode:S.mode};if((t.status||'closed')!=='closed'){el.innerHTML='';return}
+function drawComp(){const el=$('compBar');if(!el||!cur)return;drawPre();const t={...cur,mode:S.mode};if((t.status||'closed')!=='closed'){el.innerHTML='';return}
  const m=missingOf(t),n=compTot(t),k=n-m.length;el.className=m.length?'':'ok';
  el.innerHTML=m.length?`<span class="cbar"><i style="width:${Math.round(k/n*100)}%"></i></span><b>${k} su ${n}</b><span>mancano: ${m.join(', ')}</span>`:`<b>Trade completo</b><span>tutti i campi utili al Report ci sono</span>`}
 const RULE2MIS=[[/insegu/i,'Inseguito il prezzo, che era già partito'],[/candela trigger|chiusura della candela|conferma/i,'Entrato prima della conferma'],[/lotti|rischio stabilito/i,'Usato più lotti del previsto']];
@@ -1889,7 +1890,7 @@ function openDrawer(){$('drawerWrap').hidden=false;document.body.style.overflow=
 function closeDrawer(){$('drawerWrap').hidden=true;document.body.style.overflow='';openViewId=null}
 function renderView(id){const t0=S.docs[id],t=t0?{...t0,mis:normMis(t0.mis)}:null;if(!t){closeDrawer();return}const s=settings(t.mode),st=t.status||'closed',d=derive(t,s),u=safeUrl(t.link);
  const kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
- const tps=(t.targets||[]).map((x,i)=>kv(`TP${i+1} · ${x.pct??'–'}% · ${x.st==='hit'?'preso':x.st==='miss'?'mancato':'in attesa'}`,px(x.p))).join('');
+ const tps=(t.targets||[]).map((x,i)=>kv(`TP${i+1} · ${x.pct??'–'}% · ${x.st==='hit'?'preso':x.st==='miss'?'mancato':'in attesa'}${x.st!=='hit'&&x.pre?` · prima dello stop: ${x.pre==='si'?'sì':x.pre==='no'?'no':'non so'}`:''}`,px(x.p))).join('');
  const devs=[];const pl=t.plan;if(pl&&st!=='plan'){if(pl.entry!=null&&t.entry!=null&&pl.entry!==t.entry)devs.push(`Entrata cambiata da ${px(pl.entry)} a ${px(t.entry)}`);if(pl.sl!=null&&t.sl!=null&&pl.sl!==t.sl)devs.push(`Stop spostato da ${px(pl.sl)} a ${px(t.sl)}`);if(pl.lots!=null&&t.lots!=null&&pl.lots!==t.lots)devs.push(`Lotti cambiati da ${px(pl.lots)} a ${px(t.lots)}`);const a=(pl.targets||[]).map(x=>x.p).join('|'),b=(t.targets||[]).map(x=>x.p).join('|');if(a&&a!==b)devs.push('Take profit modificati rispetto al piano')}
  const chipsV=(l,a)=>a&&a.length?`<div class="sub2">${l}</div><div>${[].concat(a).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>`:'';
  $('viewPane').innerHTML=`<div class="dhead"><h2>${esc(t.sym)} <span class="pill ${t.dir==='Short'?'S':'L'}">${esc(t.dir)}</span> <span class="pill st-${st}">${STATUS[st]}</span></h2><span style="display:flex;gap:8px"><button class="btn sm pri" data-edit="${esc(id)}">Modifica</button><button class="btn sm" data-close>Chiudi</button></span></div>
@@ -1968,7 +1969,10 @@ function drawGrid(){const s=settings(),g=gridOf(s),sel=cur.grid||[],min=gridMinO
  $('grid').innerHTML=g.map((x,i)=>`<div class="gitem ${sel.includes(x.t)?'on':''}" role="checkbox" aria-checked="${sel.includes(x.t)}" tabindex="0" data-g="${esc(x.t)}"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b>${x.d?`<span class="d">${esc(x.d)}</span>`:''}</div></div>`).join('');
  const sc=g.filter(x=>sel.includes(x.t)).length,el=$('gridScore');el.textContent=`${sc}/${g.length} · ${sc>=min?'setup valido':'non valido'}`;el.className='score '+(sc>=min?'ok':'no')}
 function drawTPs(){$('tps').innerHTML=cur.targets.map((t,i)=>`<div class="tprow"><b>TP${i+1}</b><input class="mono" data-tp="${i}" data-k="p" inputmode="decimal" value="${t.p==null?'':px(t.p)}" placeholder="prezzo" aria-label="Prezzo TP${i+1}"><input data-tp="${i}" data-k="pct" inputmode="decimal" value="${t.pct==null?'':px(t.pct)}" placeholder="%" aria-label="Percentuale TP${i+1}">
- <select data-tp="${i}" data-k="st" aria-label="Stato TP${i+1}"><option value="wait" ${t.st==='wait'?'selected':''}>In attesa</option><option value="hit" ${t.st==='hit'?'selected':''}>Preso</option><option value="miss" ${t.st==='miss'?'selected':''}>Mancato</option></select><span class="rr">–</span><button class="x" data-deltp="${i}" aria-label="Rimuovi TP${i+1}">✕</button><select class="ttype" data-tp="${i}" data-k="type" aria-label="Tipo di target TP${i+1}"><option value="">Tipo di target…</option>${lines(settings().targetTypes).map(x=>`<option ${t.type===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`).join('')}
+ <select data-tp="${i}" data-k="st" aria-label="Stato TP${i+1}"><option value="wait" ${t.st==='wait'?'selected':''}>In attesa</option><option value="hit" ${t.st==='hit'?'selected':''}>Preso</option><option value="miss" ${t.st==='miss'?'selected':''}>Mancato</option></select><span class="rr">–</span><button class="x" data-deltp="${i}" aria-label="Rimuovi TP${i+1}">✕</button><select class="ttype" data-tp="${i}" data-k="type" aria-label="Tipo di target TP${i+1}"><option value="">Tipo di target…</option>${lines(settings().targetTypes).map(x=>`<option ${t.type===x?'selected':''}>${esc(x)}</option>`).join('')}</select><div class="tppre" data-tppre="${i}" hidden></div></div>`).join('');drawPre()}
+/* v1.16: in Backtest, per ogni TP non preso: il prezzo ci è arrivato prima dello stop originale? Serve a "E se gestivo diverso" */
+function drawPre(){if(!cur)return;const bt=(cur.mode||S.mode)==='bt';$$('#tps .tppre').forEach(el=>{const i=+el.dataset.tppre,x=cur.targets[i],show=bt&&cur.status==='closed'&&!!x&&x.p!=null&&x.st!=='hit'&&cur.exitType!=='Stop loss'&&cur.exitType!=='Tutto sui TP';el.hidden=!show;if(!show){el.innerHTML='';return}
+ el.innerHTML=`<span>Prima dello stop originale, il prezzo ci è arrivato? <span class="mut">${x.pre?'':'· serve a "E se gestivo diverso"'}</span></span><div class="chips">${[['si','Sì'],['no','No'],['ns','Non lo so']].map(([v,l])=>`<span class="chip ${x.pre===v?'on':''}" role="button" tabindex="0" data-pre="${i}" data-prev="${v}">${l}</span>`).join('')}</div>`})}
 function drawShots(){$('shots').innerHTML=cur.imgs.map((x,i)=>`<figure><img src="${esc(imgSrc(x))}" data-zoom alt="Screenshot ${i+1}"><button data-delimg="${i}" aria-label="Rimuovi screenshot">✕</button></figure>`).join('')+(uploading?`<p class="hint">Caricamento di ${uploading} immagine…</p>`:'')}
 function drawStars(){$('stars').innerHTML=[1,2,3,4,5].map(i=>`<button class="${i<=(cur.rating||0)?'on':''}" data-star="${i}" aria-label="${i} stelle">★</button>`).join('')}
 function linkBtn(){const u=safeUrl(cur.link),a=$('linkGo');a.hidden=!u;if(u)a.href=u}
@@ -1986,7 +1990,7 @@ function drawAfter(){const box=$('afterBox');if(!box)return;const et=cur.exitTyp
  else if(et==='Stop loss'){q='Dopo lo stop, il prezzo è arrivato al TP finale?';opts=[['tp','Sì'],['none','No']]}
  const k=(q||'')+cur.after;if(box.dataset.k===k)return;box.dataset.k=k;
  box.innerHTML=q?`<div class="sub2" style="margin-top:4px">${q} ${cur.after?'':'<span class="afterneed">· serve al Report</span>'}</div><div class="chips">${opts.map(([v,l])=>`<span class="chip ${cur.after===v?'on':''}" role="button" tabindex="0" data-after="${v}">${l}</span>`).join('')}</div><div class="hint" style="margin:6px 0 12px">Guarda solo quale livello tocca per primo, poi fermati. Serve a capire se la tua scelta di uscita ti ha aiutato o no.</div>`:''}
-function calc(){syncExit();setTimeout(drawComp,0);const s=fs(),d=derive(cur,s),f=v=>v==null?'–':v.toFixed(2).replace('.',',');
+function calc(){syncExit();drawPre();setTimeout(drawComp,0);const s=fs(),d=derive(cur,s),f=v=>v==null?'–':v.toFixed(2).replace('.',',');
  $$('#tps .tprow').forEach((row,i)=>{const v=d.R(cur.targets[i]?.p);const el=row.querySelector('.rr');el.textContent=v==null?'–':'1:'+f(v);el.className='rr '+cls(v)});
  const bal=s.base==='iniziale'?s.capital:balanceOf(s,editId);
  const rp=d.risk!=null&&bal?d.risk/bal*100:null;
@@ -2108,6 +2112,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const ck=t.closest('[data-ckv]');if(ck){const f=ck.parentNode.dataset.ck,v=ck.dataset.ckv,a=cur[f]||[];cur[f]=a.includes(v)?a.filter(x=>x!==v):[...a,v];drawChecks();draftSave();return}
  const ry=t.closest('[data-rhy]');if(ry){const a=cur.mis||[];if(!a.includes(ry.dataset.rhy))cur.mis=[...a,ry.dataset.rhy];drawChecks();draftSave();toast('Errore segnato: lo trovi in Psicologia');return}
  const rn=t.closest('[data-rhn]');if(rn){RHNO.add(rn.dataset.rhn);drawRuleHint();return}
+ const pr=t.closest('[data-pre]');if(pr){const x=cur.targets[+pr.dataset.pre];if(x){if(x.pre===pr.dataset.prev)delete x.pre;else x.pre=pr.dataset.prev}drawPre();draftSave();return}
  const af=t.closest('[data-after]');if(af){cur.after=cur.after===af.dataset.after?'':af.dataset.after;$('afterBox').dataset.k='';drawAfter();draftSave();return}
  const fm=t.closest('[data-fm]');if(fm){cur.quick=fm.dataset.fm==='quick';applyQuick();draftSave();return}
  if(t.closest('[data-after],.chip,.gitem,[data-seg] button,[data-star],[data-deltp],[data-delimg],#useEst,#addTP'))setTimeout(()=>{draftSave();drawComp()},0);
