@@ -414,6 +414,27 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .autochk div{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface2)}
 .autochk .ok{color:var(--win)}.autochk .no{color:var(--loss)}.autochk .na{color:var(--faint)}
 .viewlist{display:grid;gap:4px;font-size:13.5px}
+/* v1.20: avviso news e calendario della settimana */
+.nalert{display:flex;align-items:center;gap:14px;border-radius:16px;padding:13px 16px;margin-bottom:14px;border:1px solid var(--line);background:var(--surface)}
+.nalert .ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.nalert b{display:block;font-size:15px}.nalert span.t{font-size:13px;color:var(--mut)}
+.nalert.info{background:var(--acc-soft);border-color:rgba(126,166,255,.45)}.nalert.info .ic{background:var(--acc-soft);color:var(--acc)}
+.nalert.warn{background:rgba(242,194,107,.1);border-color:rgba(242,194,107,.55)}.nalert.warn .ic{background:rgba(242,194,107,.18);color:var(--warn)}
+.nalert.hot{background:var(--loss-soft);border-color:var(--loss);box-shadow:0 0 0 3px var(--loss-soft)}.nalert.hot .ic{background:var(--loss-soft);color:var(--loss)}.nalert.hot b{color:var(--loss)}
+.nalert.past .ic{background:var(--surface2);color:var(--mut)}
+.nweek .nd{display:grid;grid-template-columns:120px minmax(0,1fr) 250px;gap:14px;align-items:center;font-size:13.5px;padding:5px 8px;border-radius:10px}
+.nweek .nd.today{background:var(--acc-soft)}.nweek .nd.has{background:rgba(242,194,107,.07)}.nweek .nd.we{color:var(--faint)}
+.nweek .trk{position:relative;height:26px;background:var(--surface2);border-radius:8px}
+.nweek .trk .rz{position:absolute;top:0;bottom:0;background:rgba(242,194,107,.18);border-radius:6px}
+.nweek .trk .ev{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--warn);border-radius:2px}
+.nweek .trk .now{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--acc)}
+.nweek .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-weight:700}
+.nweek .evs b{color:var(--warn)}
+.nweek h3{flex-wrap:wrap;gap:8px}.nweek .nwl{white-space:nowrap}
+.nleg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mut);margin-top:8px}.nleg i{display:inline-block;vertical-align:middle;margin-right:6px;border-radius:3px}
+.nnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.nnext>div{background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px}.nnext b{color:var(--warn)}
+@media (max-width:700px){.nweek .nd{grid-template-columns:1fr auto;gap:6px 10px}.nweek .nd .trk{grid-column:1/-1;grid-row:2}.nweek .nd .evs{text-align:right}.nweek .axis{display:none}.nnext{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .newsauto{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}.newsauto span{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;background:var(--surface2);border:1px solid var(--line)}.newsauto span.hot{background:rgba(242,194,107,.14);border-color:rgba(242,194,107,.45);color:var(--warn)}
 .viewlist div{display:flex;gap:8px;align-items:flex-start}
 .ttable{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -625,6 +646,8 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   <div class="card fpanel" id="fPanel" hidden></div>
 
   <section class="page" id="p-dashboard">
+   <div id="newsBox"></div>
+   <div id="newsWeek"></div>
    <div id="dayBox"></div>
    <div id="goalBox"></div>
    <div id="limBox"></div>
@@ -777,6 +800,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
  <div id="editPane" hidden>
   <div class="dhead"><h2 id="eTitle">Nuovo trade</h2><span style="display:flex;gap:8px;align-items:center"><span class="seg" id="formMode"><button data-fm="full">Completo</button><button data-fm="quick">Rapido</button></span><button class="btn sm" data-close>Chiudi</button></span></div>
   <div id="draftBox"></div>
+  <div id="newsWarn"></div>
   <div class="hint" id="quickHint" hidden style="margin:4px 0 0">Modulo rapido: griglia, livelli e uscita. Il risultato si calcola dai prezzi, in R.</div>
 
   <div class="sec" data-full>
@@ -1343,18 +1367,19 @@ function dayEval(c,s){const r=[];if(c.sleep==null||c.sleep<(P(s.sleepMin)||6))r.
  if(lossToday<=-s.capital*s.daily/100)r.push('limite di perdita giornaliera raggiunto');return r}
 function renderDay(force){const box=$('dayBox');if(!force&&box.contains(document.activeElement))return;
  const s=settings('live'),c=S.docs[dayId()],dd=S.dayDraft;
+ if(!c&&!dd.editing&&!dd._nAuto){dd._nAuto=true;const t0=dayMs(Date.now()),tn=[...new Set(NEWS_EV.filter(e=>e.t>=t0&&e.t<t0+864e5).map(e=>e.k))];dd.news=tn.length?tn:['Nessuna']}
  if(c&&!dd.editing){const r=dayEval(c,s),hot=(c.news||[]).filter(x=>x!=='Nessuna');
   box.innerHTML=`<div class="verdict ${r.length?'no':'ok'}"><span><b>${r.length?'Oggi non sei conforme':'Check di oggi: conforme'}</b>${r.length?' · '+esc(r.join(' · ')):` · ${fl(c.sleep)} ore di sonno`}${hot.length?` · <b>News oggi: ${esc(hot.join(', '))}</b>`:''}</span><button class="btn sm" id="dayEdit">Modifica</button></div>`;return}
  box.innerHTML=`<div class="card daycard ${S.pendingNew?'must':''}" id="dayCard"><h3>Check pre-sessione <small>prima di aprire il grafico · vale per Live e Backtest</small></h3>${S.pendingNew?'<p class="mustnote">Prima del primo trade di oggi fai il check. Appena lo salvi si apre il trade.</p>':''}
   <div class="row2"><div style="width:150px"><label class="l" for="daySleep">Ore di sonno</label><input id="daySleep" inputmode="decimal" value="${dd.sleep==null?'':px(dd.sleep)}"></div>
   <div><span class="lbl">Energia</span><div class="seg">${[1,2,3,4,5].map(i=>`<button data-den="${i}" class="${dd.energy===i?'on':''}">${i}</button>`).join('')}</div></div></div>
   <div class="sub2">Come ti senti</div><div class="chips">${MOODS.map(m=>`<span class="chip ${dd.moods.includes(m)?'on':''}" role="button" tabindex="0" data-dmood="${m}">${m}</span>`).join('')}</div>
-  <div class="sub2">News importanti oggi</div><div class="chips">${NEWS.map(m=>`<span class="chip ${dd.news.includes(m)?'on':''}" role="button" tabindex="0" data-dnews="${m}">${m}</span>`).join('')}</div>
+  <div class="sub2">News importanti oggi <span class="mut" style="font-weight:400">· segnate dal calendario, puoi cambiarle</span></div><div class="chips">${NEWS.map(m=>`<span class="chip ${dd.news.includes(m)?'on':''}" role="button" tabindex="0" data-dnews="${m}">${m}</span>`).join('')}</div>
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn pri sm" id="daySave">Salva check</button></div></div>`}
 function saveDay(){const dd=S.dayDraft;if(dd.sleep==null){toast('Inserisci le ore di sonno',1);return}if(!dd.energy){toast('Scegli il livello di energia',1);return}
  const s=settings('live'),doc={type:'day',mode:'live',date:ymd(new Date()),sleep:dd.sleep,energy:dd.energy,moods:dd.moods,news:dd.news,updated:Date.now()};doc.reasons=dayEval(doc,s);doc.ok=!doc.reasons.length;
  S.dayDraft={sleep:null,energy:0,moods:[],news:[],editing:false};document.activeElement&&document.activeElement.blur();put(dayId(),doc);const pend=S.pendingNew;S.pendingNew=null;renderDay(true);toast(doc.ok?'Check salvato: puoi operare':'Check salvato: oggi non sei conforme',!doc.ok);if(pend)setTimeout(()=>openEdit(pend.id,pend.preset,pend.draft),350)}
-function drawNewsAuto(){const el=$('newsAuto');if(!el||!cur)return;const d=newsDuring(cur),w=newsWeek(cur);
+function drawNewsAuto(){const nw=$('newsWarn');if(nw)nw.innerHTML=cur&&(cur.mode||S.mode)==='live'&&['plan','open'].includes(cur.status)?newsAlert(Date.now(),true):'';const el=$('newsAuto');if(!el||!cur)return;const d=newsDuring(cur),w=newsWeek(cur);
  if(d==null){el.innerHTML=`<span>${cur.in?'Fuori dal calendario (2025–2027): segnala tu la news':'Inserisci la data di entrata'}</span>`;return}
  const wh=w.filter(e=>NEWS_HI.includes(e.k));
  el.innerHTML=`<span class="${d.length?'hot':''}">${d.length?(cur.status==='closed'&&cur.out?'Mentre eri a mercato: ':'Nelle 12 ore dopo l’entrata: ')+esc(evList(d)):(cur.status==='closed'&&cur.out?'Mentre eri a mercato: nessuna news':'Nelle 12 ore dopo l’entrata: nessuna news')}</span><span class="${wh.length?'hot':''}">${wh.length?'Settimana con '+esc(evList(wh)):'Settimana senza FOMC, CPI e NFP'}</span>`}
@@ -1413,8 +1438,32 @@ function dashTiles(d,st,s,all){const bt=S.mode==='bt',n=st.n,f1=v=>v.toFixed(1).
  return G('Il vantaggio','',t1+t2+t3)+G('Il rischio','',t4+t5+t6)+G('Tu','n2',t7+progT(tot));
  function progT(k){const r=relOf(k);return`<div class="card dk"><div class="l"><span>Verso i 100 trade</span>${rel(k)}</div><div class="v">${k}<small> / 100</small></div><div class="dprog"><b style="width:${Math.min(100,k)}%"></b><u style="left:10%"></u><u style="left:30%"></u></div><div class="dscl"><span>Probabile da 10</span><span class="mid">Confermato da 30</span></div><div class="w">${k>=100?'Hai superato i 100 trade chiusi.':`Mancano ${100-k} trade a quota 100.`}${k<30?' A 30 i numeri diventano "Confermato".':''}</div></div>`}
 }
+
+/* v1.20: avviso delle news in base all'ora di adesso, calendario della settimana */
+const fmtGap=ms=>{const m=Math.round(Math.abs(ms)/6e4);if(m<60)return m+(m===1?' minuto':' minuti');const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r:'')};
+const dayMs=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+function newsAlert(now,hz){const t0=dayMs(now),today=NEWS_EV.filter(e=>e.t>=t0&&e.t<t0+864e5),next=NEWS_EV.find(e=>e.t>now);
+ const ic=c=>`<span class="ic">${c}</span>`;
+ if(!today.length){if(!next||hz)return'';return`<div class="nalert info">${ic('i')}<div><b>Oggi nessuna news ad alto impatto</b><span class="t">Prossima: ${esc(next.k)} ${esc(evDay(next))} alle ${evTime(next)}.</span></div></div>`}
+ const e=today.find(x=>x.t>=now-36e5)||today[today.length-1],d=e.t-now,names=today.map(x=>x.k+' '+evTime(x)).join(' · ');
+ if(d>36e5)return`<div class="nalert warn">${ic('!')}<div><b>Oggi ${esc(e.k)} alle ${evTime(e)} · tra ${fmtGap(d)}</b><span class="t">News ad alto impatto: un trade aperto in quel momento potrebbe essere rischioso.${today.length>1?' Oggi: '+esc(names)+'.':''}</span></div></div>`;
+ if(d>=-36e5)return`<div class="nalert hot">${ic('!')}<div><b>${esc(e.k)} ${d>0?'tra '+fmtGap(d):d>-6e4?'adesso':'uscito '+fmtGap(d)+' fa'} · ${evTime(e)}</b><span class="t">${d>0?'Sta per uscire una news ad alto impatto: un trade aperto adesso potrebbe essere rischioso.':'Il prezzo può muoversi molto nell’ora dopo la news.'}</span></div></div>`;
+ return hz?'':`<div class="nalert past">${ic('✓')}<div><b>${esc(e.k)} uscito alle ${evTime(e)}</b><span class="t">${next?'Prossima: '+esc(next.k)+' '+esc(evDay(next))+' alle '+evTime(next)+'.':''}</span></div></div>`}
+function renderNews(){const box=$('newsBox'),wk=$('newsWeek');if(!box||!wk)return;const now=Date.now();box.innerHTML=newsAlert(now);
+ const m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7)+7*(S.nwOff||0));const a=m.getTime(),t0=dayMs(now);
+ const rows=[0,1,2,3,4,5,6].map(i=>{const d=new Date(a);d.setDate(d.getDate()+i);const ds=d.getTime(),de=ds+864e5,ev=NEWS_EV.filter(e=>e.t>=ds&&e.t<de),pc=x=>((x-ds)/864e5*100).toFixed(2),we=i>4;
+  const isT=ds===t0;return`<div class="nd ${isT?'today':ev.length?'has':''} ${we?'we':''}"><b>${d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})}${isT?' · oggi':''}</b><div class="trk" ${we?'style="opacity:.45"':''}>${ev.map(e=>`<span class="rz" style="left:${pc(Math.max(ds,e.t-36e5))}%;width:${(Math.min(de,e.t+36e5)-Math.max(ds,e.t-36e5))/864e5*100}%"></span><span class="ev" style="left:${pc(e.t)}%" title="${esc(e.k)} ${evTime(e)}"></span>`).join('')}${isT?`<span class="now" style="left:${pc(now)}%"></span>`:''}</div>
+  <span class="evs">${ev.length?ev.map(e=>`<b>${esc(e.k)} · ${evTime(e)}</b>${isT?` <span class="mut">${e.t>now?'tra '+fmtGap(e.t-now):'uscito'}</span>`:''}`).join('<br>'):we?'mercato chiuso':'<span class="mut">—</span>'}</span></div>`}).join('');
+ const end=new Date(a);end.setDate(end.getDate()+6);const lab=`${new Date(a).toLocaleDateString('it-IT',{day:'numeric',month:'short'})} – ${end.toLocaleDateString('it-IT',{day:'numeric',month:'short'})}`;
+ const nx=NEWS_EV.filter(e=>e.t>now).slice(0,4),pceGap=!NEWS_EV.some(e=>e.k==='PCE'&&e.t>now);
+ wk.innerHTML=`<div class="card nweek" style="margin-bottom:14px"><h3><span>News della settimana <small>FOMC, CPI, NFP e PCE · ora italiana</small></span><span style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-nw="-1" aria-label="Settimana precedente">‹</button><small class="nwl">${lab}</small><button class="btn sm" data-nw="1" aria-label="Settimana successiva">›</button>${S.nwOff?'<button class="btn sm" data-nw="0">Oggi</button>':''}</span></h3>
+  <div class="nd" style="padding-bottom:0"><span></span><div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><span></span></div>${rows}
+  <div class="nleg"><span><i style="width:4px;height:12px;background:var(--warn)"></i>News ad alto impatto</span><span><i style="width:20px;height:10px;background:rgba(242,194,107,.35)"></i>Da 1 ora prima a 1 ora dopo</span><span><i style="width:2px;height:12px;background:var(--acc)"></i>Adesso</span></div>
+  ${nx.length?`<div class="sub2">In arrivo</div><div class="nnext">${nx.map(e=>`<div><b>${esc(e.k)}</b><span>${esc(evDay(e))} · ${evTime(e)}</span><span class="mut">${dayMs(e.t)===t0?'oggi':'tra '+Math.round((dayMs(e.t)-t0)/864e5)+' giorni'}${e.k==='FOMC'?' · conferenza 30 min dopo':''}</span></div>`).join('')}</div>`:''}
+  <p class="hint" style="margin:10px 0 0">Date ufficiali di Fed, BLS e BEA.${pceGap?' Le date PCE del 2027 si aggiungono quando la BEA le pubblica.':''}</p></div>`}
+setInterval(()=>{if(S.page==='dashboard'&&!document.hidden){const b=$('newsBox');if(b)b.innerHTML=newsAlert(Date.now())}},60000);
 function renderDash(d,st,s,all){
- renderDay();renderLimits();
+ renderNews();renderDay();renderLimits();
  const rv=Object.values(S.docs).filter(x=>x.type==='review'&&x.mode===S.mode&&x.goal).sort((a,b)=>b.week.localeCompare(a.week))[0];
  $('goalBox').innerHTML=rv?`<div class="goal"><span>🎯</span><div><b>Obiettivo della settimana</b><br>${esc(rv.goal)}</div></div>`:'';
  $('kpis').innerHTML=dashTiles(d,st,s,all);
@@ -2196,6 +2245,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const dd=t.closest('[data-day]');if(dd){S.F.period='custom';S.F.from=S.F.to=dd.dataset.day;saveF();S.statusF='closed';go('trade');return}
  const cl=t.closest('[data-cal]');if(cl){S.calDate.setMonth(S.calDate.getMonth()+ +cl.dataset.cal);render();return}
  const sf=t.closest('#statusFilter button');if(sf){S.statusF=sf.dataset.v;render();return}
+ const nwb=t.closest('[data-nw]');if(nwb){const v=+nwb.dataset.nw;S.nwOff=v?(S.nwOff||0)+v:0;renderNews();return}
  const tv=t.closest('[data-tfv]');if(tv){const on=tv.classList.contains('on');$$('.chip',tv.parentNode).forEach(x=>x.classList.remove('on'));if(!on)tv.classList.add('on');return}
  const rv=t.closest('[data-rv]');if(rv){const k=rv.dataset.rv;const tfc=$$(`[data-rvtf="${k}"] .chip.on`)[0];put('rv_'+S.mode+'_'+k,{type:'review',mode:S.mode,week:k,good:$('rg_'+k).value,improve:$('ri_'+k).value,goal:$('ro_'+k).value,tfOk:tfc?tfc.dataset.tfv:'',tfNote:$('rt_'+k).value,updated:Date.now()});rv.blur();toast('Review salvata');return}
  const cm=t.closest('[data-cm]');if(cm){C.mode=cm.dataset.cm;const s=settings();$('c_risk').value=C.mode==='pct'?px(s.risk):px(+(balanceOf(s)*s.risk/100).toFixed(2));calcPage(false);return}

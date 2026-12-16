@@ -3,6 +3,12 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.20 — 16 dicembre 2026 · [`versioni/index-v1.20.html`](versioni/index-v1.20.html)
+- Dashboard, in alto: avviso delle news in base all'ora di adesso. Nessuna news oggi (blu, con la prossima) · più di 1 ora prima (giallo: "Oggi CPI alle 14:30, tra 2 h 25") · da 1 ora prima a 1 ora dopo (corallo, in evidenza) · più di 1 ora dopo (grigio). Si aggiorna da solo ogni minuto
+- Nuova scheda "News della settimana": una riga per giorno su 24 ore con le news, la fascia da 1 ora prima a 1 ora dopo e la linea di adesso; frecce per le altre settimane; "In arrivo" con le prossime 4 news
+- Form di un trade Live pianificato o aperto: lo stesso avviso in cima quando c'è una news oggi (avvisa, non blocca)
+- Check pre-sessione: "News importanti oggi" già segnate dal calendario (si possono cambiare)
+
 ## v1.19 — 16 dicembre 2026 · [`versioni/index-v1.19.html`](versioni/index-v1.19.html)
 - News automatiche: FOMC, CPI, NFP e PCE dalle date ufficiali di Fed, BLS e BEA (2025–2027, con i rinvii di fine 2025), convertite in ora italiana anche nelle settimane in cui Italia e USA cambiano l'ora legale in date diverse. Non serve più compilarle
 - Nel form, sezione Contesto: "Mentre eri a mercato" (trade chiuso: dall'entrata all'uscita) o "Nelle 12 ore dopo l'entrata", e "Settimana con…". I chip restano solo per segnalare un'altra news
