@@ -3,6 +3,13 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.19 — 16 dicembre 2026 · [`versioni/index-v1.19.html`](versioni/index-v1.19.html)
+- News automatiche: FOMC, CPI, NFP e PCE dalle date ufficiali di Fed, BLS e BEA (2025–2027, con i rinvii di fine 2025), convertite in ora italiana anche nelle settimane in cui Italia e USA cambiano l'ora legale in date diverse. Non serve più compilarle
+- Nel form, sezione Contesto: "Mentre eri a mercato" (trade chiuso: dall'entrata all'uscita) o "Nelle 12 ore dopo l'entrata", e "Settimana con…". I chip restano solo per segnalare un'altra news
+- Nuovo trade: la conferma "Assenza di evento macro entro 12 ore" si spunta da sola se non ci sono news, e si toglie se ce n'è una (cambia anche quando cambi l'ora di entrata)
+- Vale anche per i trade passati e per il Backtest: filtri, Report e Confronto usano le news calcolate. Nuovo fattore "Settimana con news" (con FOMC, CPI o NFP / senza)
+- Tolto il consiglio "Valuta di non operare nei giorni di news" dagli Insights (descrive, non prescrive)
+
 ## v1.18 — 16 dicembre 2026 · [`versioni/index-v1.18.html`](versioni/index-v1.18.html)
 - Nuovi campi dalle lezioni con il coach. Nel contesto: "Rispetto al trend del timeframe superiore" (A favore · Contro · Non chiaro) e "Il prezzo era in una fase di stallo?" (Sì · No · Non lo so)
 - Uscita in stop o chiusura manuale: domanda "Prima dello stop, c'è stato uno scambio di responsabilità contro?" (Sì · No · Non lo so)
