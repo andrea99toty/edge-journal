@@ -3,6 +3,10 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.22 — 16 dicembre 2026 · [`versioni/index-v1.22.html`](versioni/index-v1.22.html)
+- Form del trade riordinato come la vita del trade (e le domande del case study): stato → contesto, prima di entrare (trend superiore, fase di stallo, news) e pattern → griglia → operazione → TP → uscita e gestione → esecuzione (regole ed errori affiancati) → testa (emozioni, qualità, voto) → lezione e note → screenshot
+- Sezioni numerate: il numero conta solo quelle visibili (cambia con stato e modalità Rapido)
+
 ## v1.21 — 16 dicembre 2026 · [`versioni/index-v1.21.html`](versioni/index-v1.21.html)
 - Scheda della news: tocchi una news (avviso, calendario della settimana, "In arrivo") e si apre un pannello laterale con: cos'è, chi la pubblica, perché di solito muove l'oro (con le fonti: BLS, BEA, Fed, Banque de France) e quanto ha mosso lo strumento nelle uscite passate
 - Impatto Alto / Medio / Basso calcolato dai tuoi dati: pips nell'ora dopo la news contro un giorno normale alla stessa ora

@@ -447,6 +447,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .nnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.nnext>div{background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px}.nnext b{color:var(--warn)}
 @media (max-width:700px){.nweek .nd{grid-template-columns:1fr auto;gap:6px 10px}.nweek .nd .trk{grid-column:1/-1;grid-row:2}.nweek .nd .evs{text-align:right}.nweek .axis{display:none}.nnext{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+#editPane{counter-reset:fsec}#editPane>.sec>h4{justify-content:flex-start}#editPane>.sec>h4>small,#editPane>.sec>h4>.score,#editPane>.sec>h4>button{margin-left:auto}#editPane [data-chips="htf"],#editPane [data-chips="stallo"]{margin-bottom:8px}#editPane>.sec:not([hidden])>h4::before{counter-increment:fsec;content:counter(fsec);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--acc-soft);color:var(--acc);font-size:12.5px;font-weight:800;margin-right:9px;flex:0 0 24px}
 .newsauto{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}.newsauto span{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;background:var(--surface2);border:1px solid var(--line)}.newsauto span.hot{background:rgba(242,194,107,.14);border-color:rgba(242,194,107,.45);color:var(--warn)}
 .viewlist div{display:flex;gap:8px;align-items:flex-start}
 .ttable{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -827,6 +828,20 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <div class="hint" id="statusHint"></div>
   </div>
 
+  <div class="sec half" data-full>
+   <h4>Contesto, prima di entrare</h4>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Rispetto al trend del timeframe superiore</div><div class="chips" data-chips="htf"></div></div>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Il prezzo era in una fase di stallo?</div><div class="chips" data-chips="stallo"></div></div>
+   <div class="sub2">News · calcolate da sole</div><div id="newsAuto" class="newsauto"></div>
+   <div class="sub2">Un'altra news, se c'era</div><div class="chips" data-chips="news"></div><div class="hint" style="margin:6px 0 4px">FOMC, CPI, NFP e PCE si calcolano dalle date ufficiali (Fed, BLS, BEA), in ora italiana. Qui segna solo un'altra news importante, se c'era.</div>
+  </div>
+
+  <div class="sec half">
+   <h4>Pattern e conferme <small>seleziona quelli presenti</small></h4>
+   <div class="chips" data-chips="setups" data-multi="1"></div>
+   <div class="fg" style="margin-top:12px"><div><label class="l" for="f_version">Versione playbook</label><input id="f_version" data-f="version"></div></div>
+  </div>
+
   <div class="sec">
    <h4>Griglia delle conferme <span class="score" id="gridScore"></span></h4>
    <div class="hint" style="margin:-6px 0 10px">Compila prima di decidere. Ogni conferma vale 1 punto, senza mezzi punti.</div>
@@ -866,7 +881,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   </div>
 
   <div class="sec" data-when="closed">
-   <h4>Uscita e risultato</h4>
+   <h4>Uscita e gestione</h4>
    <div class="sub2" style="margin-top:0">Come è uscito il resto della posizione</div><div class="chips" data-chips="exitType"></div>
    <div class="hint" id="exitHint" style="margin-bottom:12px"></div>
    <div id="afterBox"></div>
@@ -895,41 +910,23 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <div class="sub2">Perché non l'ho preso</div><div class="chips" data-chips="missWhy"></div>
   </div>
 
-  <div class="sec half">
-   <h4>Pattern e note tecniche <small>seleziona quelli presenti</small></h4>
-   <div class="chips" data-chips="setups" data-multi="1"></div>
-   <div class="fg" style="margin-top:12px"><div><label class="l" for="f_version">Versione playbook</label><input id="f_version" data-f="version"></div></div>
-  </div>
-
-  <div class="sec half" data-full>
-   <h4>Contesto di mercato</h4>
-   <div data-when="plan,open,closed,missed"><div class="sub2">Rispetto al trend del timeframe superiore</div><div class="chips" data-chips="htf"></div></div>
-   <div data-when="plan,open,closed,missed"><div class="sub2">Il prezzo era in una fase di stallo?</div><div class="chips" data-chips="stallo"></div></div>
-   <div class="sub2">News · calcolate da sole</div><div id="newsAuto" class="newsauto"></div>
-   <div class="sub2">Un'altra news, se c'era</div><div class="chips" data-chips="news"></div><div class="hint" style="margin:6px 0 4px">FOMC, CPI, NFP e PCE si calcolano dalle date ufficiali (Fed, BLS, BEA), in ora italiana. Qui segna solo un'altra news importante, se c'era.</div>
-  </div>
-
   <div class="sec half" data-when="plan,open,closed" data-full>
-   <h4>Regole di esecuzione <small>spunta quelle che hai rispettato</small></h4>
+   <h4>Esecuzione: regole <small>spunta quelle che hai rispettato</small></h4>
    <div class="cklist" data-ck="rules"></div><div id="ruleHint"></div>
    <div class="autochk" id="autoChecks"></div>
   </div>
 
-  <div class="sec" data-full>
-   <h4>Psicologia ed esecuzione</h4>
-   <div data-when="plan,open,closed,missed"><div class="sub2">Emozione prima del trade</div><div class="chips" data-chips="emo"></div></div>
-   <div data-when="closed"><div class="sub2">Emozione dopo il trade</div><div class="chips" data-chips="emo2"></div></div>
-   <div data-when="closed"><div class="sub2">Errori commessi</div><div class="cklist bad" data-ck="mis"></div></div>
-   <div data-when="plan,open,closed"><div class="sub2">Qualità del setup</div><div class="stars" id="stars"></div></div>
-   <div data-when="closed"><div class="sub2">Voto all'esecuzione <span class="mut" style="font-weight:400">· giudica la decisione, non il risultato</span></div><div class="chips" data-chips="grade"></div></div>
+  <div class="sec half" data-when="closed" data-full>
+   <h4>Esecuzione: errori <small>quelli che hai commesso</small></h4>
+   <div class="cklist bad" data-ck="mis"></div>
   </div>
 
-  <div class="sec half" data-full>
-   <h4>Screenshot e grafico</h4>
-   <div class="drop" id="drop">Incolla con <b>Cmd+V</b>, trascina qui un'immagine, o <label for="fileIn">sceglila</label><input type="file" id="fileIn" accept="image/*" multiple hidden></div>
-   <div class="shots" id="shots"></div>
-   <label class="l" for="f_link" style="margin-top:14px">Link TradingView</label>
-   <div style="display:flex;gap:8px"><input id="f_link" data-f="link" inputmode="url" placeholder="https://www.tradingview.com/x/…"><a class="btn" id="linkGo" target="_blank" rel="noopener" hidden>Apri</a></div>
+  <div class="sec" data-full>
+   <h4>Testa</h4>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Emozione prima del trade</div><div class="chips" data-chips="emo"></div></div>
+   <div data-when="closed"><div class="sub2">Emozione dopo il trade</div><div class="chips" data-chips="emo2"></div></div>
+   <div data-when="plan,open,closed"><div class="sub2">Qualità del setup</div><div class="stars" id="stars"></div></div>
+   <div data-when="closed"><div class="sub2">Voto all'esecuzione <span class="mut" style="font-weight:400">· giudica la decisione, non il risultato</span></div><div class="chips" data-chips="grade"></div></div>
   </div>
 
   <div class="sec" data-full>
@@ -940,6 +937,14 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <textarea id="f_thesis" data-f="thesis" rows="3" placeholder="Bias sul timeframe superiore, livello, perché questo trade"></textarea>
    <label class="l" for="f_notes" style="margin-top:12px">Com'è andata e lezione imparata</label>
    <textarea id="f_notes" data-f="notes" rows="4" placeholder="Cosa ho fatto bene, cosa farò diversamente"></textarea>
+  </div>
+
+  <div class="sec" data-full>
+   <h4>Screenshot e grafico</h4>
+   <div class="drop" id="drop">Incolla con <b>Cmd+V</b>, trascina qui un'immagine, o <label for="fileIn">sceglila</label><input type="file" id="fileIn" accept="image/*" multiple hidden></div>
+   <div class="shots" id="shots"></div>
+   <label class="l" for="f_link" style="margin-top:14px">Link TradingView</label>
+   <div style="display:flex;gap:8px"><input id="f_link" data-f="link" inputmode="url" placeholder="https://www.tradingview.com/x/…"><a class="btn" id="linkGo" target="_blank" rel="noopener" hidden>Apri</a></div>
   </div>
 
   <div class="footacts"><div id="compBar"></div><button class="btn pri" id="saveTrade">Salva trade</button><button class="btn" id="saveNext" hidden>Salva e nuovo</button><button class="btn danger" id="delTrade">Elimina</button></div>
