@@ -414,6 +414,41 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .autochk div{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface2)}
 .autochk .ok{color:var(--win)}.autochk .no{color:var(--loss)}.autochk .na{color:var(--faint)}
 .viewlist{display:grid;gap:4px;font-size:13.5px}
+/* v1.20: avviso news e calendario della settimana */
+.nalert{display:flex;align-items:center;gap:14px;border-radius:16px;padding:13px 16px;margin-bottom:14px;border:1px solid var(--line);background:var(--surface)}
+.nalert .ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.nalert b{display:block;font-size:15px}.nalert span.t{font-size:13px;color:var(--mut)}
+.nalert.info{background:var(--acc-soft);border-color:rgba(126,166,255,.45)}.nalert.info .ic{background:var(--acc-soft);color:var(--acc)}
+.nalert.warn{background:rgba(242,194,107,.1);border-color:rgba(242,194,107,.55)}.nalert.warn .ic{background:rgba(242,194,107,.18);color:var(--warn)}
+.nalert.hot{background:var(--loss-soft);border-color:var(--loss);box-shadow:0 0 0 3px var(--loss-soft)}.nalert.hot .ic{background:var(--loss-soft);color:var(--loss)}.nalert.hot b{color:var(--loss)}
+.nalert.past .ic{background:var(--surface2);color:var(--mut)}
+.nweek .nd{display:grid;grid-template-columns:120px minmax(0,1fr) 250px;gap:14px;align-items:center;font-size:13.5px;padding:5px 8px;border-radius:10px}
+.nweek .nd.today{background:var(--acc-soft)}.nweek .nd.has{background:rgba(242,194,107,.07)}.nweek .nd.we{color:var(--faint)}
+.nweek .trk{position:relative;height:26px;background:var(--surface2);border-radius:8px}
+.nweek .trk .rz{position:absolute;top:0;bottom:0;background:rgba(242,194,107,.18);border-radius:6px}
+.nweek .trk .ev{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--warn);border-radius:2px}
+.nweek .trk .now{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--acc)}
+.nweek .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-weight:700}
+.nweek .evs b{color:var(--warn)}
+.nweek h3{flex-wrap:wrap;gap:8px}.nweek .nwl{white-space:nowrap}
+
+/* v1.21: scheda della news */
+.nmodal{position:fixed;inset:0;z-index:120;background:rgba(5,10,25,.45);display:flex;justify-content:flex-end}
+.npanel{width:min(560px,100%);height:100%;overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);padding:22px 24px 40px;padding-top:calc(22px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.npanel .nh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.npanel h2{font-size:24px;font-weight:800;margin:2px 0 0}
+.nimp{border-radius:10px;padding:5px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}.nimp.hi{background:var(--loss-soft);color:var(--loss)}.nimp.md{background:rgba(242,194,107,.16);color:var(--warn)}.nimp.lo{background:var(--surface2);color:var(--mut)}
+.npanel .card{margin:0;padding:15px 17px}.npanel .k{font-size:11.5px;font-weight:800;color:var(--mut);letter-spacing:.05em;margin-bottom:6px}
+.npanel p{margin:0;font-size:14px;line-height:1.55}.npanel a{color:var(--acc);font-weight:600}
+.nstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.nstat>div{background:var(--surface2);border-radius:12px;padding:10px 12px}.nstat span{display:block;font-size:11.5px;font-weight:700;color:var(--mut)}.nstat b{display:block;font-size:21px;margin:2px 0}.nstat small{color:var(--mut);font-size:12px}
+.nbars{display:grid;gap:5px;font-size:12.5px}.nbars .b{height:11px;background:var(--surface2);border-radius:6px;overflow:hidden}.nbars .b i{display:block;height:100%;border-radius:6px}
+.nlast{display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;font-size:13px;padding:4px 0;border-top:1px solid var(--line)}.nlast .b{height:9px;background:var(--surface2);border-radius:5px;overflow:hidden}.nlast .b i{display:block;height:100%;background:var(--warn)}
+[data-news]{cursor:pointer}
+.nleg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mut);margin-top:8px}.nleg i{display:inline-block;vertical-align:middle;margin-right:6px;border-radius:3px}
+.nnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.nnext>div{background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px}.nnext b{color:var(--warn)}
+@media (max-width:700px){.nweek .nd{grid-template-columns:1fr auto;gap:6px 10px}.nweek .nd .trk{grid-column:1/-1;grid-row:2}.nweek .nd .evs{text-align:right}.nweek .axis{display:none}.nnext{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#editPane{counter-reset:fsec}#editPane>.sec>h4{justify-content:flex-start}#editPane>.sec>h4>small,#editPane>.sec>h4>.score,#editPane>.sec>h4>button{margin-left:auto}#editPane [data-chips="htf"],#editPane [data-chips="stallo"]{margin-bottom:8px}#editPane>.sec:not([hidden])>h4::before{counter-increment:fsec;content:counter(fsec);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--acc-soft);color:var(--acc);font-size:12.5px;font-weight:800;margin-right:9px;flex:0 0 24px}
+.newsauto{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}.newsauto span{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;background:var(--surface2);border:1px solid var(--line)}.newsauto span.hot{background:rgba(242,194,107,.14);border-color:rgba(242,194,107,.45);color:var(--warn)}
 .viewlist div{display:flex;gap:8px;align-items:flex-start}
 .ttable{width:100%;border-collapse:collapse;font-size:13.5px}
 .ttable th{font-size:11.5px;font-weight:600;color:var(--mut);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface)}
@@ -624,6 +659,8 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   <div class="card fpanel" id="fPanel" hidden></div>
 
   <section class="page" id="p-dashboard">
+   <div id="newsBox"></div>
+   <div id="newsWeek"></div>
    <div id="dayBox"></div>
    <div id="goalBox"></div>
    <div id="limBox"></div>
@@ -728,6 +765,12 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
      <div class="hint">Contratto: once o unità per 1 lotto. Pip: di quanto si muove il prezzo in 1 pip. Esempi: <b>XAUUSD = 100 · 0,1</b> · <b>EURUSD = 100000 · 0,0001</b> · <b>USDJPY = 100000 · 0,01</b>. Controlla sul tuo broker: alcuni usano contratti diversi. Se il pip manca si usa quello predefinito (per il forex viene stimato).</div>
     </div>
     <div class="card">
+     <h3>Dati delle news <small>candele da MT5, per la scheda di ogni news</small></h3>
+     <p class="mut" style="margin:0 0 10px;font-size:13.5px">In MT5: Visualizza → Simboli → scheda Barre → simbolo, timeframe M5 (o M1) e date → Richiedi → Esporta barre. Poi scegli qui il file .csv: il journal calcola quanti pips ha mosso lo strumento dopo ogni news e salva solo i risultati, non le candele.</p>
+     <label class="btn sm" for="nsFile" style="cursor:pointer">Importa il file di MT5</label><input type="file" id="nsFile" accept=".csv,.txt,text/csv,text/plain" hidden>
+     <div id="nsState" style="margin-top:10px;font-size:13px"></div>
+    </div>
+    <div class="card">
      <h3>Playbook</h3>
      <label class="l" for="sSetups">Setup e conferme (una per riga)</label><textarea id="sSetups" rows="6"></textarea>
      <label class="l" for="sGrid" style="margin-top:12px">Griglia delle conferme (una per riga: titolo | descrizione)</label><textarea id="sGrid" rows="8"></textarea>
@@ -776,6 +819,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
  <div id="editPane" hidden>
   <div class="dhead"><h2 id="eTitle">Nuovo trade</h2><span style="display:flex;gap:8px;align-items:center"><span class="seg" id="formMode"><button data-fm="full">Completo</button><button data-fm="quick">Rapido</button></span><button class="btn sm" data-close>Chiudi</button></span></div>
   <div id="draftBox"></div>
+  <div id="newsWarn"></div>
   <div class="hint" id="quickHint" hidden style="margin:4px 0 0">Modulo rapido: griglia, livelli e uscita. Il risultato si calcola dai prezzi, in R.</div>
 
   <div class="sec" data-full>
@@ -784,10 +828,24 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <div class="hint" id="statusHint"></div>
   </div>
 
+  <div class="sec half" data-full>
+   <h4>Contesto, prima di entrare</h4>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Rispetto al trend del timeframe superiore</div><div class="chips" data-chips="htf"></div></div>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Il prezzo era in una fase di stallo?</div><div class="chips" data-chips="stallo"></div></div>
+   <div class="sub2">News · calcolate da sole</div><div id="newsAuto" class="newsauto"></div>
+   <div class="sub2">Un'altra news, se c'era</div><div class="chips" data-chips="news"></div><div class="hint" style="margin:6px 0 4px">FOMC, CPI, NFP e PCE si calcolano dalle date ufficiali (Fed, BLS, BEA), in ora italiana. Qui segna solo un'altra news importante, se c'era.</div>
+  </div>
+
+  <div class="sec half">
+   <h4>Pattern e conferme <small>seleziona quelli presenti</small></h4>
+   <div class="chips" data-chips="setups" data-multi="1"></div>
+   <div class="fg" style="margin-top:12px"><div><label class="l" for="f_version">Versione playbook</label><input id="f_version" data-f="version"></div></div>
+  </div>
+
   <div class="sec">
    <h4>Griglia delle conferme <span class="score" id="gridScore"></span></h4>
    <div class="hint" style="margin:-6px 0 10px">Compila prima di decidere. Ogni conferma vale 1 punto, senza mezzi punti.</div>
-   <div class="hint" id="gridHint" style="margin:-4px 0 10px"></div>
+   <div class="hint" id="gridHint" style="margin:-4px 0 10px"></div><div class="hint" id="gridHint2" style="margin:-4px 0 10px"></div>
    <div class="gridlist" id="grid"></div>
   </div>
 
@@ -823,7 +881,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   </div>
 
   <div class="sec" data-when="closed">
-   <h4>Uscita e risultato</h4>
+   <h4>Uscita e gestione</h4>
    <div class="sub2" style="margin-top:0">Come è uscito il resto della posizione</div><div class="chips" data-chips="exitType"></div>
    <div class="hint" id="exitHint" style="margin-bottom:12px"></div>
    <div id="afterBox"></div>
@@ -852,40 +910,23 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <div class="sub2">Perché non l'ho preso</div><div class="chips" data-chips="missWhy"></div>
   </div>
 
-  <div class="sec half">
-   <h4>Pattern e note tecniche <small>seleziona quelli presenti</small></h4>
-   <div class="chips" data-chips="setups" data-multi="1"></div>
-   <div class="fg" style="margin-top:12px"><div><label class="l" for="f_version">Versione playbook</label><input id="f_version" data-f="version"></div></div>
-  </div>
-
-  <div class="sec half" data-full>
-   <h4>Contesto di mercato</h4>
-   <div data-when="plan,open,closed,missed"><div class="sub2">Rispetto al trend del timeframe superiore</div><div class="chips" data-chips="htf"></div></div>
-   <div data-when="plan,open,closed,missed"><div class="sub2">Il prezzo era in una fase di stallo?</div><div class="chips" data-chips="stallo"></div></div>
-   <div class="sub2">News nelle ore dopo l'entrata</div><div class="chips" data-chips="news"></div><div class="hint" style="margin:6px 0 4px">C'era una news importante in arrivo mentre il trade poteva essere ancora aperto? "Nessuna" se no.</div>
-  </div>
-
   <div class="sec half" data-when="plan,open,closed" data-full>
-   <h4>Regole di esecuzione <small>spunta quelle che hai rispettato</small></h4>
+   <h4>Esecuzione: regole <small>spunta quelle che hai rispettato</small></h4>
    <div class="cklist" data-ck="rules"></div><div id="ruleHint"></div>
    <div class="autochk" id="autoChecks"></div>
   </div>
 
-  <div class="sec" data-full>
-   <h4>Psicologia ed esecuzione</h4>
-   <div data-when="plan,open,closed,missed"><div class="sub2">Emozione prima del trade</div><div class="chips" data-chips="emo"></div></div>
-   <div data-when="closed"><div class="sub2">Emozione dopo il trade</div><div class="chips" data-chips="emo2"></div></div>
-   <div data-when="closed"><div class="sub2">Errori commessi</div><div class="cklist bad" data-ck="mis"></div></div>
-   <div data-when="plan,open,closed"><div class="sub2">Qualità del setup</div><div class="stars" id="stars"></div></div>
-   <div data-when="closed"><div class="sub2">Voto all'esecuzione <span class="mut" style="font-weight:400">· giudica la decisione, non il risultato</span></div><div class="chips" data-chips="grade"></div></div>
+  <div class="sec half" data-when="closed" data-full>
+   <h4>Esecuzione: errori <small>quelli che hai commesso</small></h4>
+   <div class="cklist bad" data-ck="mis"></div>
   </div>
 
-  <div class="sec half" data-full>
-   <h4>Screenshot e grafico</h4>
-   <div class="drop" id="drop">Incolla con <b>Cmd+V</b>, trascina qui un'immagine, o <label for="fileIn">sceglila</label><input type="file" id="fileIn" accept="image/*" multiple hidden></div>
-   <div class="shots" id="shots"></div>
-   <label class="l" for="f_link" style="margin-top:14px">Link TradingView</label>
-   <div style="display:flex;gap:8px"><input id="f_link" data-f="link" inputmode="url" placeholder="https://www.tradingview.com/x/…"><a class="btn" id="linkGo" target="_blank" rel="noopener" hidden>Apri</a></div>
+  <div class="sec" data-full>
+   <h4>Testa</h4>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Emozione prima del trade</div><div class="chips" data-chips="emo"></div></div>
+   <div data-when="closed"><div class="sub2">Emozione dopo il trade</div><div class="chips" data-chips="emo2"></div></div>
+   <div data-when="plan,open,closed"><div class="sub2">Qualità del setup</div><div class="stars" id="stars"></div></div>
+   <div data-when="closed"><div class="sub2">Voto all'esecuzione <span class="mut" style="font-weight:400">· giudica la decisione, non il risultato</span></div><div class="chips" data-chips="grade"></div></div>
   </div>
 
   <div class="sec" data-full>
@@ -898,10 +939,19 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <textarea id="f_notes" data-f="notes" rows="4" placeholder="Cosa ho fatto bene, cosa farò diversamente"></textarea>
   </div>
 
+  <div class="sec" data-full>
+   <h4>Screenshot e grafico</h4>
+   <div class="drop" id="drop">Incolla con <b>Cmd+V</b>, trascina qui un'immagine, o <label for="fileIn">sceglila</label><input type="file" id="fileIn" accept="image/*" multiple hidden></div>
+   <div class="shots" id="shots"></div>
+   <label class="l" for="f_link" style="margin-top:14px">Link TradingView</label>
+   <div style="display:flex;gap:8px"><input id="f_link" data-f="link" inputmode="url" placeholder="https://www.tradingview.com/x/…"><a class="btn" id="linkGo" target="_blank" rel="noopener" hidden>Apri</a></div>
+  </div>
+
   <div class="footacts"><div id="compBar"></div><button class="btn pri" id="saveTrade">Salva trade</button><button class="btn" id="saveNext" hidden>Salva e nuovo</button><button class="btn danger" id="delTrade">Elimina</button></div>
  </div>
 </div></div>
 <datalist id="dlSym"></datalist>
+<div class="nmodal" id="nModal" hidden><div class="npanel" id="nPanel" role="dialog" aria-label="Scheda della news"></div></div>
 <div class="lightbox" id="lb" hidden><img id="lbImg" alt="Screenshot ingrandito"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -1129,7 +1179,8 @@ function FACT(){const s=settings();return[
  {id:'xchg',g:'Esecuzione',l:'Scambio contro prima dello stop',fn:t=>t.xchg||null,opts:XCHG},
  {id:'chk',g:'Testa',l:'Check pre-sessione',fn:chkV,opts:['Giorno conforme','Giorno non conforme','Check non fatto']},
  {id:'emo',g:'Testa',l:'Emozione',fn:t=>t.emo||null,opts:EMO},
- {id:'news',g:'Testa',l:'News',fn:t=>t.news||null,opts:NEWS},
+ {id:'news',g:'Testa',l:'News durante il trade',fn:newsOf,opts:NEWS},
+ {id:'nweek',g:'Quando',l:'Settimana con news',fn:weekV,opts:['Settimana con FOMC, CPI o NFP','Settimana senza FOMC, CPI e NFP']},
  {id:'res',g:'Risultato',l:'Esito',fn:t=>t.pnl>0?'Win':t.pnl<0?'Loss':'Breakeven',opts:['Win','Loss','Breakeven']},
  {id:'ver',g:'Versione',l:'Versione',fn:t=>t.version||null,opts:null},
  ...(S.mode==='live'&&accounts().length>1?(A=>[{id:'acc',g:'Conto',l:'Conto',fn:t=>{const n=acctsOf(t).map(id=>(A.find(a=>a.id===id)||{}).name).filter(Boolean);return n.length?n:null},opts:A.filter(a=>!a.archived).map(a=>a.name)}])(accounts()):[])]}
@@ -1340,17 +1391,25 @@ function dayEval(c,s){const r=[];if(c.sleep==null||c.sleep<(P(s.sleepMin)||6))r.
  if(lossToday<=-s.capital*s.daily/100)r.push('limite di perdita giornaliera raggiunto');return r}
 function renderDay(force){const box=$('dayBox');if(!force&&box.contains(document.activeElement))return;
  const s=settings('live'),c=S.docs[dayId()],dd=S.dayDraft;
+ if(!c&&!dd.editing&&!dd._nAuto){dd._nAuto=true;const t0=dayMs(Date.now()),tn=[...new Set(NEWS_EV.filter(e=>e.t>=t0&&e.t<t0+864e5).map(e=>e.k))];dd.news=tn.length?tn:['Nessuna']}
  if(c&&!dd.editing){const r=dayEval(c,s),hot=(c.news||[]).filter(x=>x!=='Nessuna');
   box.innerHTML=`<div class="verdict ${r.length?'no':'ok'}"><span><b>${r.length?'Oggi non sei conforme':'Check di oggi: conforme'}</b>${r.length?' · '+esc(r.join(' · ')):` · ${fl(c.sleep)} ore di sonno`}${hot.length?` · <b>News oggi: ${esc(hot.join(', '))}</b>`:''}</span><button class="btn sm" id="dayEdit">Modifica</button></div>`;return}
  box.innerHTML=`<div class="card daycard ${S.pendingNew?'must':''}" id="dayCard"><h3>Check pre-sessione <small>prima di aprire il grafico · vale per Live e Backtest</small></h3>${S.pendingNew?'<p class="mustnote">Prima del primo trade di oggi fai il check. Appena lo salvi si apre il trade.</p>':''}
   <div class="row2"><div style="width:150px"><label class="l" for="daySleep">Ore di sonno</label><input id="daySleep" inputmode="decimal" value="${dd.sleep==null?'':px(dd.sleep)}"></div>
   <div><span class="lbl">Energia</span><div class="seg">${[1,2,3,4,5].map(i=>`<button data-den="${i}" class="${dd.energy===i?'on':''}">${i}</button>`).join('')}</div></div></div>
   <div class="sub2">Come ti senti</div><div class="chips">${MOODS.map(m=>`<span class="chip ${dd.moods.includes(m)?'on':''}" role="button" tabindex="0" data-dmood="${m}">${m}</span>`).join('')}</div>
-  <div class="sub2">News importanti oggi</div><div class="chips">${NEWS.map(m=>`<span class="chip ${dd.news.includes(m)?'on':''}" role="button" tabindex="0" data-dnews="${m}">${m}</span>`).join('')}</div>
+  <div class="sub2">News importanti oggi <span class="mut" style="font-weight:400">· segnate dal calendario, puoi cambiarle</span></div><div class="chips">${NEWS.map(m=>`<span class="chip ${dd.news.includes(m)?'on':''}" role="button" tabindex="0" data-dnews="${m}">${m}</span>`).join('')}</div>
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn pri sm" id="daySave">Salva check</button></div></div>`}
 function saveDay(){const dd=S.dayDraft;if(dd.sleep==null){toast('Inserisci le ore di sonno',1);return}if(!dd.energy){toast('Scegli il livello di energia',1);return}
  const s=settings('live'),doc={type:'day',mode:'live',date:ymd(new Date()),sleep:dd.sleep,energy:dd.energy,moods:dd.moods,news:dd.news,updated:Date.now()};doc.reasons=dayEval(doc,s);doc.ok=!doc.reasons.length;
  S.dayDraft={sleep:null,energy:0,moods:[],news:[],editing:false};document.activeElement&&document.activeElement.blur();put(dayId(),doc);const pend=S.pendingNew;S.pendingNew=null;renderDay(true);toast(doc.ok?'Check salvato: puoi operare':'Check salvato: oggi non sei conforme',!doc.ok);if(pend)setTimeout(()=>openEdit(pend.id,pend.preset,pend.draft),350)}
+function drawNewsAuto(){const nw=$('newsWarn');if(nw)nw.innerHTML=cur&&(cur.mode||S.mode)==='live'&&['plan','open'].includes(cur.status)?newsAlert(Date.now(),true):'';const el=$('newsAuto');if(!el||!cur)return;const d=newsDuring(cur),w=newsWeek(cur);
+ if(d==null){el.innerHTML=`<span>${cur.in?'Fuori dal calendario (2025–2027): segnala tu la news':'Inserisci la data di entrata'}</span>`;return}
+ const wh=w.filter(e=>NEWS_HI.includes(e.k));
+ el.innerHTML=`<span class="${d.length?'hot':''}">${d.length?(cur.status==='closed'&&cur.out?'Mentre eri a mercato: ':'Nelle 12 ore dopo l’entrata: ')+esc(evList(d)):(cur.status==='closed'&&cur.out?'Mentre eri a mercato: nessuna news':'Nelle 12 ore dopo l’entrata: nessuna news')}</span><span class="${wh.length?'hot':''}">${wh.length?'Settimana con '+esc(evList(wh)):'Settimana senza FOMC, CPI e NFP'}</span>`}
+function newsToGrid(){const h=$('gridHint2');if(!h||!cur)return;h.textContent='';if(editId)return;const s=settings(),item=gridOf(s).find(x=>/evento macro|news|dato ad alto impatto/i.test(x.t));if(!item)return;
+ const a=locMs(cur.in);if(!newsCovered(cur)||a==null)return;const n=NEWS_EV.filter(e=>e.t>=a&&e.t<=a+12*36e5);
+ if(!n.length){if(!cur.grid.includes(item.t))cur.grid.push(item.t);h.textContent='"'+item.t+'" spuntata: nessuna news ad alto impatto nelle 12 ore dopo l’entrata.'}else{cur.grid=cur.grid.filter(x=>x!==item.t);h.textContent='"'+item.t+'" non spuntata: '+evList(n)+'.'}drawGrid()}
 function dayToGrid(){const h=$('gridHint');h.textContent='';if(S.mode!=='live'||editId)return;const s=settings(),item=gridOf(s).find(x=>/stato personale/i.test(x.t));if(!item)return;
  const c=S.docs[dayId((cur.in||'').slice(0,10)||ymd(new Date()))];if(!c){h.textContent='Non hai fatto il check pre-sessione di oggi: la conferma "'+item.t+'" va valutata a mano.';return}
  const r=dayEval(c,s);if(!r.length){if(!cur.grid.includes(item.t))cur.grid.push(item.t);h.textContent='"'+item.t+'" spuntata dal check pre-sessione.'}else{cur.grid=cur.grid.filter(x=>x!==item.t);h.textContent='Check di oggi non conforme ('+r.join(', ')+'): "'+item.t+'" non è spuntata.'}drawGrid()}
@@ -1403,8 +1462,86 @@ function dashTiles(d,st,s,all){const bt=S.mode==='bt',n=st.n,f1=v=>v.toFixed(1).
  return G('Il vantaggio','',t1+t2+t3)+G('Il rischio','',t4+t5+t6)+G('Tu','n2',t7+progT(tot));
  function progT(k){const r=relOf(k);return`<div class="card dk"><div class="l"><span>Verso i 100 trade</span>${rel(k)}</div><div class="v">${k}<small> / 100</small></div><div class="dprog"><b style="width:${Math.min(100,k)}%"></b><u style="left:10%"></u><u style="left:30%"></u></div><div class="dscl"><span>Probabile da 10</span><span class="mid">Confermato da 30</span></div><div class="w">${k>=100?'Hai superato i 100 trade chiusi.':`Mancano ${100-k} trade a quota 100.`}${k<30?' A 30 i numeri diventano "Confermato".':''}</div></div>`}
 }
+
+
+/* v1.21: scheda della news: cos'è, perché muove l'oro, quanto ha mosso nelle uscite passate (dai dati MT5 importati) */
+const NEWS_INFO={
+ CPI:{n:'CPI · Inflazione USA',who:'BLS (Bureau of Labor Statistics)',what:"L'indice dei prezzi al consumo: di quanto sono cambiati in un mese i prezzi che pagano le famiglie americane. È il dato più seguito sull'inflazione negli USA.",why:"Inflazione <b>più alta</b> del previsto → la Fed può tenere i tassi alti più a lungo → dollaro e rendimenti reali salgono → l'oro, che non paga interessi, tende a <b class=\"loss\">scendere</b>. Inflazione <b>più bassa</b> → si avvicinano i tagli dei tassi → l'oro tende a <b class=\"win\">salire</b>.",src:['BLS · CPI','https://www.bls.gov/cpi/']},
+ NFP:{n:'NFP · Lavoro USA',who:'BLS (Bureau of Labor Statistics)',what:"Il rapporto sull'occupazione (Employment Situation): nuovi posti di lavoro fuori dall'agricoltura, tasso di disoccupazione e salari del mese.",why:"Lavoro <b>più forte</b> del previsto → meno motivi per tagliare i tassi → dollaro su, l'oro tende a <b class=\"loss\">scendere</b>. Dati <b>deboli</b> → tagli più probabili → l'oro tende a <b class=\"win\">salire</b>. Contano anche i salari, che spingono l'inflazione.",src:['BLS · Employment Situation','https://www.bls.gov/news.release/empsit.toc.htm']},
+ PCE:{n:'PCE · Inflazione della Fed',who:'BEA (Bureau of Economic Analysis)',what:"Il rapporto su redditi e spese delle famiglie (Personal Income and Outlays). Contiene l'indice dei prezzi PCE, la misura di inflazione su cui la Fed fissa il suo obiettivo del 2%.",why:"Stesso meccanismo del CPI: inflazione <b>più alta</b> del previsto → l'oro tende a <b class=\"loss\">scendere</b>; <b>più bassa</b> → tende a <b class=\"win\">salire</b>.",src:['BEA · PCE Price Index','https://www.bea.gov/data/personal-consumption-expenditures-price-index']},
+ FOMC:{n:'FOMC · Tassi della Fed',who:'Federal Reserve',what:"La riunione in cui la Fed decide i tassi di interesse USA. Il comunicato esce alle 14:00 di New York (di solito le 20:00 in Italia), mezz'ora dopo inizia la conferenza stampa del presidente.",why:"Tassi <b>più alti</b> o toni più duri del previsto → dollaro e rendimenti reali su → l'oro tende a <b class=\"loss\">scendere</b>. Tagli o toni più morbidi → l'oro tende a <b class=\"win\">salire</b>. Spesso il prezzo si muove due volte: al comunicato e durante la conferenza.",src:['Federal Reserve · FOMC','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm']}};
+const NWIN=[[15,'15 min'],[30,'30 min'],[60,'1 h'],[240,'4 h'],['eod','fine giornata']];
+const nwLab=w=>(NWIN.find(x=>x[0]===w)||[0,w])[1];
+function nwSel(){try{const a=JSON.parse(lsGet('ej21_nw')||'null');if(Array.isArray(a)&&a.length)return a}catch(e){}const m=TFS[tfOf(settings())]||60,o=[15,30,60,240];const i=Math.max(0,o.findIndex(x=>x>=m));return i<o.length-1?[o[i],o[i+1]]:[240,'eod']}
+const medA=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
+const nsDoc=sym=>S.docs['nstats_'+String(sym||'XAUUSD').toUpperCase()];
+const euDst=ms=>{const d=new Date(ms),y=d.getUTCFullYear(),ls=mo=>{const x=new Date(Date.UTC(y,mo+1,0));return Date.UTC(y,mo,x.getUTCDate()-x.getUTCDay(),1)};return ms>=ls(2)&&ms<ls(9)};
+const etOff=ms=>{const d=new Date(ms);return usDst(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())?-4:-5};
+const TZC={ny7:{l:'GMT+2/+3 (ora di chiusura di New York)',o:ms=>etOff(ms)+7},eu2:{l:'GMT+2/+3 (ora legale europea)',o:ms=>euDst(ms)?3:2},eu1:{l:'ora italiana',o:ms=>euDst(ms)?2:1},utc:{l:'UTC',o:()=>0},f2:{l:'GMT+2 fisso',o:()=>2},f3:{l:'GMT+3 fisso',o:()=>3}};
+function nsCompute(text,sym){const L=text.split(/\r?\n/),B=[];for(const ln of L){const c=ln.trim().split(/[\t,;]/);if(c.length<5||!/^\d{4}[.\-/]\d{2}[.\-/]\d{2}$/.test(c[0]))continue;const[y,m,d]=c[0].split(/[.\-/]/).map(Number),[hh,mi]=(c[1]||'0:0').split(':').map(Number),h=+c[3],l=+c[4];if(!isFinite(h)||!isFinite(l))continue;B.push([Date.UTC(y,m-1,d,hh,mi),h,l])}
+ if(B.length<500)throw new Error('Nel file non ho trovato abbastanza candele: serve l\'export "Barre" di MT5');
+ B.sort((a,b)=>a[0]-b[0]);const step=medA(B.slice(1,400).map((x,i)=>x[0]-B[i][0]));if(step>15*6e4)throw new Error('Servono candele M1 o M5 (il file sembra di un timeframe più alto)');
+ const mk=tz=>{const M=new Map();for(const[t,h,l]of B){const u=t-TZC[tz].o(t)*36e5;M.set(u,[h,l])}return M};
+ const from=B[0][0]-3*36e5,to=B[B.length-1][0],EV=NEWS_EV.filter(e=>e.t>=from&&e.t<=to);if(EV.length<3)throw new Error('Il periodo del file non contiene abbastanza news');
+ const rng=(M,a,b)=>{let hi=-Infinity,lo=Infinity,n=0;for(let t=a;t<b;t+=step){const x=M.get(t);if(x){n++;if(x[0]>hi)hi=x[0];if(x[1]<lo)lo=x[1]}}return n?hi-lo:null};
+ let best=null;for(const tz in TZC){const M=mk(tz),v=medA(EV.map(e=>rng(M,e.t,e.t+step)));if(v!=null&&(!best||v>best.v))best={tz,v,M}}
+ const M=best.M,eod=t=>{const d=new Date(t),off=etOff(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),17-off,0)};
+ const win=(a,w)=>rng(M,a,w==='eod'?Math.max(a+step,eod(a)):a+w*6e4);
+ const ev=EV.map(e=>({k:e.k,ds:e.ds,t:e.t,r:Object.fromEntries(NWIN.map(([w])=>[w,win(e.t,w)]))})).filter(e=>e.r[15]!=null);
+ const evDays=new Set(NEWS_EV.map(e=>e.ds)),base={};
+ for(const[hh,mm]of[[8,30],[14,0]]){const A=Object.fromEntries(NWIN.map(([w])=>[w,[]]));for(let d=new Date(from);d.getTime()<=to;d.setUTCDate(d.getUTCDate()+1)){const wd=d.getUTCDay();if(wd===0||wd===6)continue;const ds=d.toISOString().slice(0,10);if(evDays.has(ds))continue;const y=d.getUTCFullYear(),mo=d.getUTCMonth(),dd=d.getUTCDate(),a=Date.UTC(y,mo,dd,hh+(usDst(y,mo,dd)?4:5),mm);NWIN.forEach(([w])=>{const v=win(a,w);if(v!=null)A[w].push(v)})}
+  base[pad(hh)+':'+pad(mm)]=Object.fromEntries(NWIN.map(([w])=>[w,medA(A[w])]))}
+ return{type:'newsstats',sym,src:'MT5',tz:best.tz,tzl:TZC[best.tz].l,bars:B.length,stepMin:step/6e4,from:new Date(B[0][0]).toISOString().slice(0,10),to:new Date(to).toISOString().slice(0,10),ev,base,updated:Date.now()}}
+function nsImpact(doc,k){if(!doc)return null;const E=doc.ev.filter(e=>e.k===k),b=doc.base[k==='FOMC'?'14:00':'08:30'];if(E.length<3||!b||!b[60])return null;const r=medA(E.map(e=>e.r[60]))/b[60];return{r,c:r>=1.8?'hi':r>=1.3?'md':'lo',l:r>=1.8?'Impatto alto':r>=1.3?'Impatto medio':'Impatto basso'}}
+function stopTyp(sym){const s=settings('live'),p=pipOf(sym,s),a=trades('live').filter(t=>(t.status||'closed')==='closed'&&String(t.sym||'').toUpperCase()===sym&&t.entry!=null&&t.sl!=null).map(t=>Math.abs(t.entry-t.sl)/p);return a.length>=3?medA(a):null}
+function openNews(k,ds){const I=NEWS_INFO[k];if(!I)return;S.nOpen={k,ds};const sym=(instruments(settings())[0]||{}).sym||'XAUUSD',doc=nsDoc(sym),s=settings(),pip=pipOf(sym,s),e=NEWS_EV.find(x=>x.k===k&&x.ds===ds)||NEWS_EV.find(x=>x.k===k&&x.t>Date.now()),imp=nsImpact(doc,k),sel=nwSel();
+ const E=doc?doc.ev.filter(x=>x.k===k).sort((a,b)=>b.t-a.t):[],bk=k==='FOMC'?'14:00':'08:30',pp=v=>v==null?'–':Math.round(v/pip).toLocaleString('it-IT');
+ let stats='';if(!doc)stats=`<p class="mut" style="font-size:13.5px">Per vedere quanto si muove ${esc(sym)} dopo questa news importa le candele da MT5 in <b>Impostazioni → Dati delle news</b>.</p>`;
+ else if(E.length<3)stats=`<p class="mut" style="font-size:13.5px">Nei dati importati ci sono meno di 3 uscite di ${k}: troppo poche per una statistica.</p>`;
+ else{const w0=sel[0],mE=medA(E.map(x=>x.r[w0])),mB=doc.base[bk]&&doc.base[bk][w0],st=stopTyp(sym),mx=Math.max(mE||0,mB||0,st?st*pip:0)||1;
+  stats=`<div class="chips">${NWIN.map(([w,l])=>`<span class="chip ${sel.includes(w)?'on':''}" role="button" tabindex="0" data-nwin="${w}">${l}</span>`).join('')}</div>
+  <div class="nstat">${sel.map(w=>{const a=E.map(x=>x.r[w]).filter(x=>x!=null);return`<div><span>IN ${esc(nwLab(w)).toUpperCase()}</span><b>${pp(medA(a))} pips</b><small>mediana · massimo ${pp(Math.max(...a))}</small></div>`}).join('')}</div>
+  <div class="nbars"><span>${k}, ${esc(nwLab(w0))}</span><div class="b"><i style="width:${(mE/mx*100).toFixed(1)}%;background:var(--loss)"></i></div>
+  ${mB?`<span class="mut">Un giorno normale alla stessa ora</span><div class="b"><i style="width:${(mB/mx*100).toFixed(1)}%;background:var(--faint)"></i></div>`:''}
+  ${st?`<span class="mut">Il tuo stop tipico (mediana dei trade Live)</span><div class="b"><i style="width:${(st*pip/mx*100).toFixed(1)}%;background:var(--acc)"></i></div>`:''}</div>
+  <p style="margin-top:10px">${mB?`In ${esc(nwLab(w0))} il ${k} muove di solito <b>${(mE/mB).toFixed(1).replace('.',',')} volte</b> un giorno normale`:''}${st?`${mB?' e ':`In ${esc(nwLab(w0))} il ${k} muove di solito `}<b>${(mE/(st*pip)).toFixed(1).replace('.',',')} volte il tuo stop</b>`:''}${mB||st?'.':''} <span class="rbadge ${E.length>=30?'c':E.length>=10?'p':''}">${relOf(E.length)}</span></p>`}
+ const last=E.slice(0,8),lw=sel[0],lmx=Math.max(...last.map(x=>x.r[lw]||0))||1;
+ $('nPanel').innerHTML=`<div class="nh"><div><span class="mut" style="font-size:13px;font-weight:600">${e?esc(evDay(e))+' · '+evTime(e)+' · ':''}${esc(I.who)}</span><h2>${esc(I.n)}</h2>${imp?`<span class="nimp ${imp.c}" style="display:inline-block;margin-top:8px">${imp.l} su ${esc(sym)} · dai tuoi dati</span>`:''}</div><button class="btn sm" data-nclose aria-label="Chiudi">✕</button></div>
+ <div class="card"><div class="k">COS'È</div><p>${esc(I.what)}</p></div>
+ <div class="card"><div class="k">PERCHÉ MUOVE L'ORO · DI SOLITO</div><p>${I.why}</p><p class="mut" style="font-size:12.5px;margin-top:8px">È una tendenza, non una regola: conta la differenza tra il dato e le attese, e dal 2022 il legame tra tassi reali e oro è stato più debole del solito. Fonti: <a href="${I.src[1]}" target="_blank" rel="noopener">${esc(I.src[0])}</a> · <a href="https://www.banque-france.fr/en/publications-and-statistics/publications/how-can-we-account-increase-price-gold" target="_blank" rel="noopener">Banque de France, 2024</a></p></div>
+ <div class="card"><div class="k" style="display:flex;justify-content:space-between;gap:8px"><span>QUANTO HA MOSSO ${esc(sym)}</span>${doc?`<span style="font-weight:600;letter-spacing:0">${E.length} uscite · dati MT5</span>`:''}</div>${stats}</div>
+ ${last.length?`<div class="card"><div class="k">LE ULTIME USCITE · ${esc(nwLab(lw)).toUpperCase()}</div>${last.map(x=>`<div class="nlast"><span>${new Date(x.t).toLocaleDateString('it-IT')}</span><div class="b"><i style="width:${((x.r[lw]||0)/lmx*100).toFixed(1)}%"></i></div><span style="text-align:right">${pp(x.r[lw])}</span></div>`).join('')}</div>`:''}
+ ${doc?`<p class="hint" style="margin:0">Pips dal massimo al minimo dopo l'uscita, candele ${doc.stepMin===1?'M1':'M5'} di MT5 dal ${new Date(doc.from+'T12:00').toLocaleDateString('it-IT')} al ${new Date(doc.to+'T12:00').toLocaleDateString('it-IT')}. "Giorno normale" = stessa ora nei giorni senza news.</p>`:''}`;
+ $('nModal').hidden=false}
+function closeNews(){$('nModal').hidden=true;S.nOpen=null}
+async function importNews(f){const st=$('nsState');try{st.textContent='Leggo il file…';const txt=await f.text(),m=/^([A-Z0-9.]{3,12})_/i.exec(f.name||''),sym=(m?m[1]:(instruments(settings())[0]||{}).sym||'XAUUSD').toUpperCase().replace(/\..*$/,'');
+ await new Promise(r=>setTimeout(r,30));const doc=nsCompute(txt,sym);put('nstats_'+sym,doc);toast('Dati delle news importati: '+doc.ev.length+' uscite');renderNsSet()}catch(e){st.textContent='';toast(e.message||'File non valido',1)}}
+function renderNsSet(){const el=$('nsState');if(!el)return;const D=Object.values(S.docs).filter(d=>d&&d.type==='newsstats');el.innerHTML=D.length?D.map(d=>`<div style="background:var(--surface2);border-radius:10px;padding:8px 11px;margin-top:6px;line-height:1.5"><b>${esc(d.sym)}</b> · ${d.ev.length} uscite · dal ${new Date(d.from+'T12:00').toLocaleDateString('it-IT')} al ${new Date(d.to+'T12:00').toLocaleDateString('it-IT')} · ora del server ${esc(d.tzl)}</div>`).join(''):'<span class="mut">Nessun dato importato.</span>'}
+/* v1.20: avviso delle news in base all'ora di adesso, calendario della settimana */
+const fmtGap=ms=>{const m=Math.round(Math.abs(ms)/6e4);if(m<60)return m+(m===1?' minuto':' minuti');const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r:'')};
+const dayMs=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+function newsAlert(now,hz){const t0=dayMs(now),today=NEWS_EV.filter(e=>e.t>=t0&&e.t<t0+864e5),next=NEWS_EV.find(e=>e.t>now);
+ const ic=c=>`<span class="ic">${c}</span>`;
+ if(!today.length){if(!next||hz)return'';return`<div class="nalert info">${ic('i')}<div><b>Oggi nessuna news ad alto impatto</b><span class="t">Prossima: ${esc(next.k)} ${esc(evDay(next))} alle ${evTime(next)}.</span></div></div>`}
+ const e=today.find(x=>x.t>=now-36e5)||today[today.length-1],d=e.t-now,names=today.map(x=>x.k+' '+evTime(x)).join(' · ');
+ if(d>36e5)return`<div class="nalert warn" data-news="${e.k}|${e.ds}" role="button" tabindex="0">${ic('!')}<div><b>Oggi ${esc(e.k)} alle ${evTime(e)} · tra ${fmtGap(d)}</b><span class="t">News ad alto impatto: un trade aperto in quel momento potrebbe essere rischioso.${today.length>1?' Oggi: '+esc(names)+'.':''}</span></div></div>`;
+ if(d>=-36e5)return`<div class="nalert hot" data-news="${e.k}|${e.ds}" role="button" tabindex="0">${ic('!')}<div><b>${esc(e.k)} ${d>0?'tra '+fmtGap(d):d>-6e4?'adesso':'uscito '+fmtGap(d)+' fa'} · ${evTime(e)}</b><span class="t">${d>0?'Sta per uscire una news ad alto impatto: un trade aperto adesso potrebbe essere rischioso.':'Il prezzo può muoversi molto nell’ora dopo la news.'}</span></div></div>`;
+ return hz?'':`<div class="nalert past">${ic('✓')}<div><b>${esc(e.k)} uscito alle ${evTime(e)}</b><span class="t">${next?'Prossima: '+esc(next.k)+' '+esc(evDay(next))+' alle '+evTime(next)+'.':''}</span></div></div>`}
+function renderNews(){const box=$('newsBox'),wk=$('newsWeek');if(!box||!wk)return;const now=Date.now();box.innerHTML=newsAlert(now);
+ const m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7)+7*(S.nwOff||0));const a=m.getTime(),t0=dayMs(now);
+ const rows=[0,1,2,3,4,5,6].map(i=>{const d=new Date(a);d.setDate(d.getDate()+i);const ds=d.getTime(),de=ds+864e5,ev=NEWS_EV.filter(e=>e.t>=ds&&e.t<de),pc=x=>((x-ds)/864e5*100).toFixed(2),we=i>4;
+  const isT=ds===t0;return`<div class="nd ${isT?'today':ev.length?'has':''} ${we?'we':''}"><b>${d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})}${isT?' · oggi':''}</b><div class="trk" ${we?'style="opacity:.45"':''}>${ev.map(e=>`<span class="rz" style="left:${pc(Math.max(ds,e.t-36e5))}%;width:${(Math.min(de,e.t+36e5)-Math.max(ds,e.t-36e5))/864e5*100}%"></span><span class="ev" style="left:${pc(e.t)}%" title="${esc(e.k)} ${evTime(e)}" data-news="${e.k}|${e.ds}"></span>`).join('')}${isT?`<span class="now" style="left:${pc(now)}%"></span>`:''}</div>
+  <span class="evs">${ev.length?ev.map(e=>`<b data-news="${e.k}|${e.ds}" role="button" tabindex="0">${esc(e.k)} · ${evTime(e)}</b>${isT?` <span class="mut">${e.t>now?'tra '+fmtGap(e.t-now):'uscito'}</span>`:''}`).join('<br>'):we?'mercato chiuso':'<span class="mut">—</span>'}</span></div>`}).join('');
+ const end=new Date(a);end.setDate(end.getDate()+6);const lab=`${new Date(a).toLocaleDateString('it-IT',{day:'numeric',month:'short'})} – ${end.toLocaleDateString('it-IT',{day:'numeric',month:'short'})}`;
+ const nx=NEWS_EV.filter(e=>e.t>now).slice(0,4),pceGap=!NEWS_EV.some(e=>e.k==='PCE'&&e.t>now);
+ wk.innerHTML=`<div class="card nweek" style="margin-bottom:14px"><h3><span>News della settimana <small>FOMC, CPI, NFP e PCE · ora italiana</small></span><span style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-nw="-1" aria-label="Settimana precedente">‹</button><small class="nwl">${lab}</small><button class="btn sm" data-nw="1" aria-label="Settimana successiva">›</button>${S.nwOff?'<button class="btn sm" data-nw="0">Oggi</button>':''}</span></h3>
+  <div class="nd" style="padding-bottom:0"><span></span><div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><span></span></div>${rows}
+  <div class="nleg"><span><i style="width:4px;height:12px;background:var(--warn)"></i>News ad alto impatto</span><span><i style="width:20px;height:10px;background:rgba(242,194,107,.35)"></i>Da 1 ora prima a 1 ora dopo</span><span><i style="width:2px;height:12px;background:var(--acc)"></i>Adesso</span></div>
+  ${nx.length?`<div class="sub2">In arrivo</div><div class="nnext">${nx.map(e=>`<div data-news="${e.k}|${e.ds}" role="button" tabindex="0"><b>${esc(e.k)}</b><span>${esc(evDay(e))} · ${evTime(e)}</span><span class="mut">${dayMs(e.t)===t0?'oggi':'tra '+Math.round((dayMs(e.t)-t0)/864e5)+' giorni'}${e.k==='FOMC'?' · conferenza 30 min dopo':''}</span></div>`).join('')}</div>`:''}
+  <p class="hint" style="margin:10px 0 0">Tocca una news per sapere cos'è e quanto ha mosso l'oro le volte scorse. Date ufficiali di Fed, BLS e BEA.${pceGap?' Le date PCE del 2027 si aggiungono quando la BEA le pubblica.':''}</p></div>`}
+setInterval(()=>{if(S.page==='dashboard'&&!document.hidden){const b=$('newsBox');if(b)b.innerHTML=newsAlert(Date.now())}},60000);
 function renderDash(d,st,s,all){
- renderDay();renderLimits();
+ renderNews();renderDay();renderLimits();
  const rv=Object.values(S.docs).filter(x=>x.type==='review'&&x.mode===S.mode&&x.goal).sort((a,b)=>b.week.localeCompare(a.week))[0];
  $('goalBox').innerHTML=rv?`<div class="goal"><span>🎯</span><div><b>Obiettivo della settimana</b><br>${esc(rv.goal)}</div></div>`:'';
  $('kpis').innerHTML=dashTiles(d,st,s,all);
@@ -1498,7 +1635,7 @@ const fewCard=(title,text)=>vcard(title,'none','Pochi dati',0,text);
 function sec(title,sub,body){return`<div class="vsec"><h2>${title}</h2>${sub?`<p class="hint">${sub}</p>`:''}${body}</div>`}
 const strength=x=>Math.abs(x)>=0.7?'molto':Math.abs(x)>=0.3?'nettamente':'un po\'';
 /* ---------- report unificato (v1.5) ---------- */
-const MAPF=['sym','tf','sess','day','grid','setup','htf','stallo','ttype','entry','dir','news','chk','emo'];
+const MAPF=['sym','tf','sess','day','nweek','grid','setup','htf','stallo','ttype','entry','dir','news','chk','emo'];
 const lc1=x=>/^.[A-Z]/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1);
 const relPill=n=>`<span class="vp rel">${relOf(n)}</span>`;
 function phr(f,v){const lo=v.toLowerCase();switch(f){
@@ -1506,7 +1643,8 @@ function phr(f,v){const lo=v.toLowerCase();switch(f){
  case'day':return(v==='Domenica'?'la ':'il ')+lo;
  case'grid':return v==='Sotto la soglia'?'con la griglia sotto la soglia':'con griglia '+v;
  case'setup':return'con '+v;case'ttype':return'con target '+lo;case'entry':return'entrando '+lo;case'dir':return'in '+v;
- case'news':return v==='Nessuna'?'nei giorni senza news':'nei giorni di '+v;
+ case'news':return v==='Nessuna'?'senza news mentre eri a mercato':'con il '+v+' mentre eri a mercato';
+ case'nweek':return v.startsWith('Settimana con')?'nelle settimane con FOMC, CPI o NFP':'nelle settimane senza queste news';
  case'chk':return v==='Giorno conforme'?'nei giorni conformi al check':v==='Giorno non conforme'?'nei giorni non conformi al check':'nei giorni senza check';
  case'emo':return'quando ti senti '+lo;
  case'tf':return'con entry '+v;
@@ -1640,7 +1778,7 @@ function renderReports(d,s,all){
   card('Per sessione',bars(grp(d,t=>t.sess)),'ora italiana')+
   card('Per giorno',bars(grp(d,t=>t.date?DAYS[new Date(t.date+'T12:00').getDay()]:null)))+
   card('Per ora di entrata',bars(grp(d,t=>t.time?t.time.slice(0,2)+':00':null)))+
-  card('Giorni di news',bars(grp(d,t=>t.news)))+
+  card('News durante il trade',bars(grp(d,t=>newsOf(t)||[])))+
   card('Long e Short',bars(grp(d,t=>t.dir)))+
   card('Per durata',bars(grp(d,dur)))+
   card('Come esce il resto della posizione',bars(grp(d,t=>t.exitType)))+
@@ -1670,7 +1808,7 @@ function renderTips(d,st,s,all){const T=[],add=(c,i,t)=>T.push(`<div class="tip 
  const gv=d.filter(t=>t.gridTot&&t.gridOk),gn=d.filter(t=>t.gridTot&&!t.gridOk);
  if(gn.length)add(gn.reduce((x,t)=>x+(t.r||0),0)<0?'bad':'info','#',`Hai fatto <b>${gn.length}</b> ${gn.length>1?'trade':'trade'} con la griglia sotto la soglia, per un totale di <b>${fR(gn.reduce((x,t)=>x+(t.r||0),0))}</b>.${gv.length?` I setup validi hanno fatto <b>${fR(gv.reduce((x,t)=>x+(t.r||0),0)/gv.length)}</b> in media, quelli non validi <b>${fR(gn.reduce((x,t)=>x+(t.r||0),0)/gn.length)}</b>.`:''} La regola dice di non entrare sotto il minimo.`);
  const c1=d.filter(t=>setupsOf(t).length<=1),c2=d.filter(t=>setupsOf(t).length>=2);if(c1.length>=3&&c2.length>=3){const a=c2.reduce((x,t)=>x+(t.r||0),0)/c2.length,b=c1.reduce((x,t)=>x+(t.r||0),0)/c1.length;add(a>b?'good':'info','+',`Con 2 o più pattern fai in media <b>${fR(a)}</b> a trade, con una sola <b>${fR(b)}</b>. ${a>b?'Aspettare più pattern ti paga.':'Più pattern non migliorano il risultato: forse entri troppo tardi.'}`)}
- const nw=d.filter(t=>t.news&&t.news!=='Nessuna'),nn=d.filter(t=>t.news==='Nessuna');if(nw.length>=3&&nn.length>=3){const a=nw.reduce((x,t)=>x+(t.r||0),0)/nw.length,b=nn.reduce((x,t)=>x+(t.r||0),0)/nn.length;add(a<b?'bad':'good','N',`Nei giorni di news fai in media <b>${fR(a)}</b> a trade, nei giorni tranquilli <b>${fR(b)}</b>.${a<b?' Valuta di non operare nei giorni di CPI, NFP e FOMC.':''}`)}
+ const nw=d.filter(t=>(newsOf(t)||[]).some(x=>x!=='Nessuna')),nn=d.filter(t=>(newsOf(t)||[]).join()==='Nessuna');if(nw.length>=3&&nn.length>=3){const a=nw.reduce((x,t)=>x+(t.r||0),0)/nw.length,b=nn.reduce((x,t)=>x+(t.r||0),0)/nn.length;add(a<b?'bad':'good','N',`Con una news ad alto impatto mentre eri a mercato fai in media <b>${fR(a)}</b> a trade, senza news <b>${fR(b)}</b>.`)}
  grp(d,t=>t.emo).filter(r=>r.n>=2&&r.pnl<0&&r.k!=='—').forEach(r=>add('bad','☁',`Quando entri sentendoti <b>${esc(r.k.toLowerCase())}</b> perdi ${money(r.pnl,s)} su ${r.n} trade. In quello stato, meglio non operare.`));
  grp(d,t=>t.sess).filter(r=>r.n>=3&&r.k!=='—').forEach(r=>add(r.pnl>=0?'good':'bad','◷',`Sessione <b>${esc(r.k)}</b>: ${money(r.pnl,s)} su ${r.n} trade, win rate ${r.wr.toFixed(0)}%.`));
  const ga=d.filter(t=>t.grade==='A'||t.grade==='B'),gc=d.filter(t=>t.grade==='C'||t.grade==='D');if(ga.length>=3&&gc.length>=2){const a=ga.reduce((x,t)=>x+(t.r||0),0)/ga.length,b=gc.reduce((x,t)=>x+(t.r||0),0)/gc.length;add('info','A',`Quando esegui bene (voto A o B) fai <b>${fR(a)}</b> a trade, quando esegui male (C o D) <b>${fR(b)}</b>. Questa differenza è il valore della disciplina.`)}
@@ -1730,7 +1868,7 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
  newTrade({status:'plan',sym:$('c_sym').value,entry:e,sl:sl,lots:total,dir:e!=null&&sl!=null&&sl>e?'Short':'Long',targets:C.prs.map(x=>({p:x.p,pct:x.pct,st:'wait'}))})}
 
 /* ---------- impostazioni ---------- */
-function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+function fillSettings(){renderAccSet();renderNsSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
 /* v1.15: Report Live, scheda "Conti": confronto fianco a fianco */
 function rOnAcc(t,a){if(a.id===primOf(t))return t.r;if(t.adiff&&t.adiff[a.id]&&t.apnl&&t.apnl[a.id]!=null&&riskAmt(a))return+(t.apnl[a.id]/riskAmt(a)).toFixed(3);return t.r}
 function renderAccCmp(){const el=$('rAcc'),T=rawTrades('live').filter(t=>(t.status||'closed')==='closed'&&t.r!=null),A=accounts().filter(a=>T.some(t=>acctsOf(t).includes(a.id))&&(!a.archived||true));
@@ -1851,7 +1989,7 @@ function renderHowFill(all){const el=$('howFill');if(!el)return;const C=sortT(al
   let sk=0;for(let i=rows.length-1;i>=0&&rows[i].m.includes(k);i--)sk++;
   const trend=L.length>lm&&lm===0&&last.length===10?` Negli ultimi 10 trade lo compili sempre: sta migliorando.`:(sk>=2&&L.length<app?` Manca negli ultimi ${sk} trade di fila.`:'');
   item(L.length/app>=.5?'--loss':'--warn',`«${k.charAt(0).toUpperCase()+k.slice(1)}» mancante in ${L.length} trade su ${app}`,`Senza questo ${HFWHY[k]||'il Report ha meno dati'}.${trend}`,L)});
- const consts=[['news','News'],['entryType','Tipo di ingresso'],['emo','Emozione prima']].map(([f,l])=>{const V=C.filter(t=>t[f]);return V.length>=8&&new Set(V.map(t=>t[f])).size===1?[l,V[0][f],V.length]:null}).filter(Boolean);
+ const consts=[['entryType','Tipo di ingresso'],['emo','Emozione prima']].map(([f,l])=>{const V=C.filter(t=>t[f]);return V.length>=8&&new Set(V.map(t=>t[f])).size===1?[l,V[0][f],V.length]:null}).filter(Boolean);
  consts.forEach(([l,v,n])=>item('--acc',`${l}: sempre «${esc(v)}» (${n} su ${n})`,`Un campo che non cambia mai non dice niente al Report. Se è davvero sempre così va benissimo; se resta solo sul valore di partenza, vale la pena sceglierlo ogni volta.`));
  const mm=C.filter(t=>(t.rules||[]).length&&(t.rulesSet||[]).some(r=>{const mp=RULE2MIS.find(([re])=>re.test(r));return mp&&!(t.rules||[]).includes(r)&&!(t.mis||[]).includes(mp[1])}));
  if(mm.length)item('--warn',`Regole ed errori non coincidono in ${mm.length} trade`,`Una regola collegata a un errore non è spuntata, ma l'errore non è segnato. Dalla v1.12 il form lo chiede da solo; qui trovi i trade di prima.`,mm);
@@ -1884,6 +2022,26 @@ function renderTodo(all){const el=$('todoBox');if(!el)return;const L=all.filter(
  el.innerHTML=`<div class="card todo" style="margin-top:14px"><h3>Da completare <small>${L.length} trade · i campi mancanti tolgono dati al Report</small></h3><div class="list">${L.slice(0,6).map(({t,m})=>`<div class="row" data-open="${esc(t.id)}"><div class="a"><b>${fmtDate(t.in)}</b> · ${esc(t.sym||'—')} <span class="pill ${t.dir==='Short'?'S':'L'}">${esc(t.dir||'Long')}</span><div class="b">${m.map(x=>`<span class="miss">${esc(x)}</span>`).join('')}</div></div></div>`).join('')}</div>${L.length>6?`<p class="hint">E altri ${L.length-6}: li trovi aprendo i trade più vecchi.</p>`:''}</div>`}
 /* v1.11: data e ora con passo uguale al timeframe di ingresso */
 const TFS={M1:1,M5:5,M15:15,M30:30,H1:60,H4:240,D1:1440};
+/* v1.19: news ad alto impatto dai calendari ufficiali (Fed, BLS, BEA), date di uscita reali (con i rinvii della chiusura del governo USA di fine 2025).
+   Orario di New York: CPI, NFP e PCE alle 8:30, FOMC alle 14:00 (comunicato; conferenza alle 14:30). Da aggiornare ogni anno: le date PCE 2027 e le FOMC 2027 definitive non erano ancora pubblicate il 16/12/2026. */
+const NEWS_CAL={
+ CPI:'2025-01-15 2025-02-12 2025-03-12 2025-04-10 2025-05-13 2025-06-11 2025-07-15 2025-08-12 2025-09-11 2025-10-24 2025-12-18 2026-01-13 2026-02-13 2026-03-11 2026-04-10 2026-05-12 2026-06-10 2026-07-14 2026-08-12 2026-09-11 2026-10-14 2026-11-10 2026-12-10 2027-01-13 2027-02-11 2027-03-10 2027-04-13 2027-05-12 2027-06-10 2027-07-14 2027-08-11 2027-09-14 2027-10-14 2027-11-10 2027-12-10',
+ NFP:'2025-01-10 2025-02-07 2025-03-07 2025-04-04 2025-05-02 2025-06-06 2025-07-03 2025-08-01 2025-09-05 2025-11-20 2025-12-16 2026-01-09 2026-02-11 2026-03-06 2026-04-03 2026-05-08 2026-06-05 2026-07-02 2026-08-07 2026-09-04 2026-10-02 2026-11-06 2026-12-04 2027-01-08 2027-02-05 2027-03-05 2027-04-02 2027-05-07 2027-06-04 2027-07-02 2027-08-06 2027-09-03 2027-10-08 2027-11-05 2027-12-03',
+ PCE:'2025-01-31 2025-02-28 2025-03-28 2025-04-30 2025-05-30 2025-06-27 2025-07-31 2025-08-29 2025-09-26 2025-12-05 2026-01-22 2026-02-20 2026-03-13 2026-04-09 2026-04-30 2026-05-28 2026-06-25 2026-07-30 2026-08-26 2026-09-30 2026-10-29 2026-11-25 2026-12-23',
+ FOMC:'2025-01-29 2025-03-19 2025-05-07 2025-06-18 2025-07-30 2025-09-17 2025-10-29 2025-12-10 2026-01-28 2026-03-18 2026-04-29 2026-06-17 2026-07-29 2026-09-16 2026-10-28 2026-12-09 2027-01-27 2027-03-17 2027-04-28 2027-06-09 2027-07-28 2027-09-15 2027-10-27 2027-11-17'};
+const NEWS_FROM='2025-01-01',NEWS_TO='2027-12-31',NEWS_HI=['FOMC','CPI','NFP'];
+const usDst=(y,m,d)=>{const nth=(mo,n)=>{const f=new Date(Date.UTC(y,mo,1)).getUTCDay();return 1+((7-f)%7)+7*(n-1)};const a=Date.UTC(y,2,nth(2,2)),b=Date.UTC(y,10,nth(10,1)),x=Date.UTC(y,m,d);return x>=a&&x<b};
+const NEWS_EV=Object.entries(NEWS_CAL).flatMap(([k,v])=>v.split(' ').map(ds=>{const[y,m,d]=ds.split('-').map(Number),[hh,mm]=k==='FOMC'?[14,0]:[8,30];return{k,ds,t:Date.UTC(y,m-1,d,hh+(usDst(y,m-1,d)?4:5),mm)}})).sort((a,b)=>a.t-b.t);
+const locMs=s=>s?new Date(s.length>10?s:s+'T00:00').getTime():null;
+const evTime=e=>new Date(e.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const evDay=e=>new Date(e.t).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'numeric'});
+const newsCovered=t=>!!t&&!!t.in&&t.in.slice(0,10)>=NEWS_FROM&&t.in.slice(0,10)<=NEWS_TO;
+function newsDuring(t){if(!newsCovered(t))return null;const a=locMs(t.in),b=t.status==='closed'&&t.out&&t.out>t.in?locMs(t.out):a+12*36e5;return NEWS_EV.filter(e=>e.t>=a&&e.t<=b)}
+function newsWeek(t){if(!newsCovered(t))return null;const d=new Date(t.in.slice(0,10)+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));d.setHours(0,0,0,0);const a=d.getTime(),b=a+7*864e5;return NEWS_EV.filter(e=>e.t>=a&&e.t<b)}
+function newsOf(t){const a=newsDuring(t);if(a==null)return t.news?[t.news]:null;const k=[...new Set(a.map(e=>e.k))],m=t.news&&!['Nessuna'].includes(t.news)&&!k.includes(t.news)?[t.news]:[];const r=[...k,...m];return r.length?r:['Nessuna']}
+function weekV(t){const w=newsWeek(t);if(w==null)return null;return w.some(e=>NEWS_HI.includes(e.k))?'Settimana con FOMC, CPI o NFP':'Settimana senza FOMC, CPI e NFP'}
+const evList=a=>a.map(e=>`${e.k} ${evDay(e)} ${evTime(e)}`).join(' · ');
+
 const tfOf=s=>s&&TFS[s.tf]?s.tf:'H1';
 const curTf=()=>cur&&TFS[cur.tf]?cur.tf:tfOf(settings());
 const toLoc=d=>ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -1909,7 +2067,7 @@ function drawDT(){if(!cur)return;['in','out'].forEach(k=>{const w=document.query
   c.innerHTML=`<div class="ch"><button type="button" class="dtb" data-calm="-1" aria-label="Mese prima">‹</button><span>${MESI[M.getMonth()]} ${M.getFullYear()}</span><button type="button" class="dtb" data-calm="1" aria-label="Mese dopo">›</button></div><div class="cg">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${g}</div>`}else c.hidden=true});
  const a=fromLoc(cur.in),b=fromLoc(cur.out),du=$('dtDur');if(du){du.className=a&&b&&b<a?'bad':'';du.textContent=a&&b?(b<a?'· prima dell’entrata':'· durata '+durTxt((b-a)/60000)):''}
  const tf=$('f_tf');if(tf&&document.activeElement!==tf)tf.value=curTf()}
-function setDT(k,d){cur[k]=d?toLoc(d):'';const h=$(k==='in'?'f_in':'f_out');if(h)h.value=cur[k];draftSave();calc();drawDT()}
+function setDT(k,d){cur[k]=d?toLoc(d):'';const h=$(k==='in'?'f_in':'f_out');if(h)h.value=cur[k];draftSave();calc();drawDT();if(k==='in')newsToGrid();drawNewsAuto()}
 function dtClick(t){const w=t.closest('.dtp[data-dt]');if(!w)return false;const k=w.dataset.dt,stepM=TFS[curTf()];
  const dd=t.closest('[data-dtd]');if(dd){const d=dtBase(k);d.setDate(d.getDate()+ +dd.dataset.dtd);setDT(k,d);return true}
  const ds=t.closest('[data-dts]');if(ds){const d=dtBase(k);d.setMinutes(d.getMinutes()+ +ds.dataset.dts*stepM);setDT(k,d);return true}
@@ -1974,7 +2132,7 @@ function renderView(id){const t0=S.docs[id],t=t0?{...t0,mis:normMis(t0.mis)}:nul
  ${accViewHTML(t,st,s)}${(t.imgs||[]).length?`<div class="sec"><h4>Screenshot</h4><div class="shots">${t.imgs.map(x=>`<figure><img src="${esc(imgSrc(x))}" data-zoom alt="Screenshot del trade"></figure>`).join('')}</div></div>`:''}
  <div class="sec"><h4>Livelli e numeri</h4><div class="kv">${kv('Entrata',px(t.entry))}${kv('Stop loss',px(t.sl))}${tps}${st==='closed'||st==='missed'?kv('Uscita resto'+(t.exitType?' · '+esc(t.exitType.toLowerCase()):''),px(t.exit)):''}${kv('Lotti',px(t.lots))}${kv('Rischio',money(d.risk,s))}${kv('R:R piano',t.rrPlan!=null?'1:'+t.rrPlan.toFixed(2).replace('.',','):'–')}${st==='closed'?kv('MAE',t.maeR!=null?t.maeR.toFixed(2).replace('.',',')+'R':'–')+kv('MFE',t.mfeR!=null?t.mfeR.toFixed(2).replace('.',',')+'R':'–')+kv('Profitto',money(t.gross,s))+kv('Commissioni',money(t.fees||0,s))+kv('Swap',money(t.swap||0,s)):''}</div>
  ${devs.length?`<div class="sub2">Piano contro esecuzione</div>${devs.map(x=>`<div class="dev">${esc(x)}</div>`).join('')}`:(pl&&st==='closed'&&t.plannedAhead?'<div class="dev ok">Eseguito come da piano</div>':'')}</div>
- ${t.gridTot?`<div class="sec"><h4>Griglia delle conferme <span class="score ${t.gridOk?'ok':'no'}">${t.gridScore}/${t.gridTot} · ${t.gridOk?'setup valido':'non valido'}</span></h4><div class="gridlist">${gridOf(s).map((x,i)=>`<div class="gitem ${(t.grid||[]).includes(x.t)?'on':''}" style="cursor:default"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b></div></div>`).join('')}</div></div>`:''}<div class="sec"><h4>Setup e contesto</h4>${chipsV('Pattern',setupsOf(t))}${chipsV('Versione playbook',t.version)}${chipsV('Timeframe di ingresso',t.tf)}${chipsV('Trend superiore',t.htf)}${chipsV('Fase di stallo',t.stallo)}${chipsV('News',t.news)}${t.rulesSet&&t.rulesSet.length?`<div class="sub2">Regole di esecuzione</div><div class="viewlist">${t.rulesSet.map(x=>`<div><span class="${(t.rules||[]).includes(x)?'win':'loss'}">${(t.rules||[]).includes(x)?'✓':'✗'}</span>${esc(x)}</div>`).join('')}${t.autoRiskOk!=null?`<div><span class="${t.autoRiskOk?'win':'loss'}">${t.autoRiskOk?'✓':'✗'}</span>Rischio ${t.autoRiskOk?'entro':'sopra'} il limite</div>`:''}${t.autoStopOk!=null?`<div><span class="${t.autoStopOk?'win':'loss'}">${t.autoStopOk?'✓':'✗'}</span>${t.autoStopOk?'Stop uguale al piano':'Stop spostato rispetto al piano'}</div>`:''}</div>`:''}</div>
+ ${t.gridTot?`<div class="sec"><h4>Griglia delle conferme <span class="score ${t.gridOk?'ok':'no'}">${t.gridScore}/${t.gridTot} · ${t.gridOk?'setup valido':'non valido'}</span></h4><div class="gridlist">${gridOf(s).map((x,i)=>`<div class="gitem ${(t.grid||[]).includes(x.t)?'on':''}" style="cursor:default"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b></div></div>`).join('')}</div></div>`:''}<div class="sec"><h4>Setup e contesto</h4>${chipsV('Pattern',setupsOf(t))}${chipsV('Versione playbook',t.version)}${chipsV('Timeframe di ingresso',t.tf)}${chipsV('Trend superiore',t.htf)}${chipsV('Fase di stallo',t.stallo)}${chipsV('News durante il trade',(a=>a&&a.length?a.map(e=>e.k+' '+evDay(e)+' '+evTime(e)):newsOf(t))(newsDuring(t)))}${chipsV('Settimana',weekV(t))}${t.rulesSet&&t.rulesSet.length?`<div class="sub2">Regole di esecuzione</div><div class="viewlist">${t.rulesSet.map(x=>`<div><span class="${(t.rules||[]).includes(x)?'win':'loss'}">${(t.rules||[]).includes(x)?'✓':'✗'}</span>${esc(x)}</div>`).join('')}${t.autoRiskOk!=null?`<div><span class="${t.autoRiskOk?'win':'loss'}">${t.autoRiskOk?'✓':'✗'}</span>Rischio ${t.autoRiskOk?'entro':'sopra'} il limite</div>`:''}${t.autoStopOk!=null?`<div><span class="${t.autoStopOk?'win':'loss'}">${t.autoStopOk?'✓':'✗'}</span>${t.autoStopOk?'Stop uguale al piano':'Stop spostato rispetto al piano'}</div>`:''}</div>`:''}</div>
  <div class="sec"><h4>Psicologia</h4>${chipsV('Prima del trade',t.emo)}${chipsV('Dopo il trade',t.emo2)}${chipsV('Scambio di responsabilità contro, prima dello stop',t.xchg)}${(t.mis||[]).length?`<div class="sub2">Errori</div><div class="viewlist">${t.mis.map(x=>`<div><span class="loss">✗</span>${esc(x)}</div>`).join('')}</div>`:''}${t.rating?`<div class="sub2">Qualità del setup</div><div class="gold" style="font-size:18px">${'★'.repeat(t.rating)}<span style="color:var(--line2)">${'★'.repeat(5-t.rating)}</span></div>`:''}</div>
  ${t.lesson?`<div class="sec"><h4>Lezione${t.lessonType?' · '+esc(t.lessonType.toLowerCase()):''}</h4><div class="prose">${esc(t.lesson)}</div></div>`:''}${t.thesis||t.notes?`<div class="sec"><h4>Note</h4>${t.thesis?`<div class="sub2">Tesi</div><div class="prose">${esc(t.thesis)}</div>`:''}${t.notes?`<div class="sub2">Com'è andata</div><div class="prose">${esc(t.notes)}</div>`:''}</div>`:''}`;}
 function openView(id){openViewId=id;$('viewPane').hidden=false;$('editPane').hidden=true;renderView(id);openDrawer();$('drawer').scrollTop=0}
@@ -2029,7 +2187,7 @@ function openEdit(id,preset,fromDraft){editId=id||null;cur=fromDraft?clone(fromD
  for(const k in DTCAL)delete DTCAL[k];RHNO.clear();setTimeout(()=>{drawDT();drawRuleHint();drawComp()},0);$$('#editPane [data-f]').forEach(el=>{const v=cur[el.dataset.f];el.value=v==null?'':(el.dataset.n?px(v):v)});
  cur.grid=cur.grid||[];drawChips();drawGrid();drawTPs();drawShots();drawStars();linkBtn();applyStatus();calc();
  $('eTitle').textContent=id?'Modifica trade':'Nuovo trade';$('delTrade').hidden=!id;
- applyQuick();dayToGrid();
+ applyQuick();dayToGrid();newsToGrid();
  const dr=fromDraft?null:draftGet();
  $('draftBox').innerHTML=dr&&dr.cur&&dr.editId===(id||null)&&!preset?`<div class="banner" style="margin:6px 0 0"><span>Hai una bozza non salvata di ${ago(Date.now()-dr.at)} fa.</span><span style="display:flex;gap:8px"><button class="btn sm pri" id="draftUse">Riprendi la bozza</button><button class="btn sm ghost" id="draftDrop">Scarta</button></span></div>`:'';
  $('viewPane').hidden=true;$('editPane').hidden=false;openDrawer();$('drawer').scrollTop=0}
@@ -2038,7 +2196,7 @@ function drawChecks(){setTimeout(()=>{drawRuleHint();drawComp()},0);const s=sett
 function drawChips(){drawChecks();const s=settings(),src={setups:[...new Set([...lines(s.setups),...cur.setups])],rules:[...new Set([...lines(s.rules),...cur.rules])],mis:MIS,exitType:EXITS,entryType:ENTRY,news:NEWS,emo:EMO,emo2:EMO,grade:GRADE,missWhy:MISSWHY,htf:HTF,stallo:STALLO,xchg:XCHG,lessonType:LTYPE};
  $$('#editPane [data-chips]').forEach(c=>{const f=c.dataset.chips,multi=!!c.dataset.multi,sel=multi?(cur[f]||[]):[cur[f]];c.innerHTML=src[f].map(x=>`<span class="chip ${sel.includes(x)?'on':''}" role="button" tabindex="0" data-c="${esc(x)}">${esc(x)}</span>`).join('')});
  $$('#editPane [data-seg]').forEach(g=>$$('button',g).forEach(b=>b.classList.toggle('on',cur[g.dataset.seg]===b.dataset.v)));
- const xb=$('xchgBox');if(xb)xb.hidden=!(cur.status==='closed'&&['Stop loss','Chiusura manuale'].includes(cur.exitType))}
+ drawNewsAuto();const xb=$('xchgBox');if(xb)xb.hidden=!(cur.status==='closed'&&['Stop loss','Chiusura manuale'].includes(cur.exitType))}
 function drawGrid(){const s=settings(),g=gridOf(s),sel=cur.grid||[],min=gridMinOf(s);
  $('grid').innerHTML=g.map((x,i)=>`<div class="gitem ${sel.includes(x.t)?'on':''}" role="checkbox" aria-checked="${sel.includes(x.t)}" tabindex="0" data-g="${esc(x.t)}"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b>${x.d?`<span class="d">${esc(x.d)}</span>`:''}</div></div>`).join('');
  const sc=g.filter(x=>sel.includes(x.t)).length,el=$('gridScore');el.textContent=`${sc}/${g.length} · ${sc>=min?'setup valido':'non valido'}`;el.className='score '+(sc>=min?'ok':'no')}
@@ -2165,6 +2323,10 @@ document.addEventListener('click',e=>{const t=e.target;
  const dd=t.closest('[data-day]');if(dd){S.F.period='custom';S.F.from=S.F.to=dd.dataset.day;saveF();S.statusF='closed';go('trade');return}
  const cl=t.closest('[data-cal]');if(cl){S.calDate.setMonth(S.calDate.getMonth()+ +cl.dataset.cal);render();return}
  const sf=t.closest('#statusFilter button');if(sf){S.statusF=sf.dataset.v;render();return}
+ const nwn=t.closest('[data-news]');if(nwn){const[k,ds]=nwn.dataset.news.split('|');openNews(k,ds);return}
+ if(t.closest('[data-nclose]')||t.id==='nModal'){closeNews();return}
+ const nwi=t.closest('[data-nwin]');if(nwi){const v=nwi.dataset.nwin,w=v==='eod'?v:+v;let a=nwSel();a=a.includes(w)?a.filter(x=>x!==w):[...a,w].sort((x,y)=>(NWIN.findIndex(z=>z[0]===x))-(NWIN.findIndex(z=>z[0]===y)));if(a.length){lsSet('ej21_nw',JSON.stringify(a));openNews(S.nOpen.k,S.nOpen.ds)}return}
+ const nwb=t.closest('[data-nw]');if(nwb){const v=+nwb.dataset.nw;S.nwOff=v?(S.nwOff||0)+v:0;renderNews();return}
  const tv=t.closest('[data-tfv]');if(tv){const on=tv.classList.contains('on');$$('.chip',tv.parentNode).forEach(x=>x.classList.remove('on'));if(!on)tv.classList.add('on');return}
  const rv=t.closest('[data-rv]');if(rv){const k=rv.dataset.rv;const tfc=$$(`[data-rvtf="${k}"] .chip.on`)[0];put('rv_'+S.mode+'_'+k,{type:'review',mode:S.mode,week:k,good:$('rg_'+k).value,improve:$('ri_'+k).value,goal:$('ro_'+k).value,tfOk:tfc?tfc.dataset.tfv:'',tfNote:$('rt_'+k).value,updated:Date.now()});rv.blur();toast('Review salvata');return}
  const cm=t.closest('[data-cm]');if(cm){C.mode=cm.dataset.cm;const s=settings();$('c_risk').value=C.mode==='pct'?px(s.risk):px(+(balanceOf(s)*s.risk/100).toFixed(2));calcPage(false);return}
@@ -2200,7 +2362,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const di=t.closest('[data-delimg]');if(di){cur.imgs.splice(+di.dataset.delimg,1);drawShots();return}
  if(t.id==='useEst'){cur.gross=+t.dataset.v;$('f_gross').value=px(cur.gross);calc();return}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('lb').hidden)$('lb').hidden=true;else if(!$('drawerWrap').hidden)closeDrawer()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('nModal').hidden)closeNews();else if(!$('lb').hidden)$('lb').hidden=true;else if(!$('drawerWrap').hidden)closeDrawer()}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.chip,.gitem,.mg')){e.preventDefault();e.target.click()}});
 
 /* conti (v1.8) */
@@ -2246,6 +2408,7 @@ $('dayBox').addEventListener('input',e=>{const el=e.target;if(el.id==='daySleep'
 ['mcRisk','mcN','mcLimit'].forEach(i=>$(i).addEventListener('input',()=>renderMC()));
 $('delTrade').onclick=e=>twoStep(e.currentTarget,'Tocca di nuovo per eliminare',deleteTrade);
 $('fileIn').onchange=e=>{[...e.target.files].forEach(addImage);e.target.value=''};
+$('nsFile').onchange=e=>{const f=e.target.files[0];if(f)importNews(f);e.target.value=''};
 document.addEventListener('paste',e=>{if($('drawerWrap').hidden||$('editPane').hidden)return;const items=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(items.length){e.preventDefault();items.forEach(i=>addImage(i.getAsFile()))}});
 const dr=$('drop');dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('hot')});dr.addEventListener('dragleave',()=>dr.classList.remove('hot'));dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('hot');[...e.dataTransfer.files].forEach(addImage)});
 $('fFrom').addEventListener('change',e=>setF(F=>{F.from=e.target.value}));$('fTo').addEventListener('change',e=>setF(F=>{F.to=e.target.value}));
