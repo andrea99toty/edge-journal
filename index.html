@@ -431,6 +431,18 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 .nweek .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-weight:700}
 .nweek .evs b{color:var(--warn)}
 .nweek h3{flex-wrap:wrap;gap:8px}.nweek .nwl{white-space:nowrap}
+
+/* v1.21: scheda della news */
+.nmodal{position:fixed;inset:0;z-index:120;background:rgba(5,10,25,.45);display:flex;justify-content:flex-end}
+.npanel{width:min(560px,100%);height:100%;overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);padding:22px 24px 40px;padding-top:calc(22px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.npanel .nh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.npanel h2{font-size:24px;font-weight:800;margin:2px 0 0}
+.nimp{border-radius:10px;padding:5px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}.nimp.hi{background:var(--loss-soft);color:var(--loss)}.nimp.md{background:rgba(242,194,107,.16);color:var(--warn)}.nimp.lo{background:var(--surface2);color:var(--mut)}
+.npanel .card{margin:0;padding:15px 17px}.npanel .k{font-size:11.5px;font-weight:800;color:var(--mut);letter-spacing:.05em;margin-bottom:6px}
+.npanel p{margin:0;font-size:14px;line-height:1.55}.npanel a{color:var(--acc);font-weight:600}
+.nstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.nstat>div{background:var(--surface2);border-radius:12px;padding:10px 12px}.nstat span{display:block;font-size:11.5px;font-weight:700;color:var(--mut)}.nstat b{display:block;font-size:21px;margin:2px 0}.nstat small{color:var(--mut);font-size:12px}
+.nbars{display:grid;gap:5px;font-size:12.5px}.nbars .b{height:11px;background:var(--surface2);border-radius:6px;overflow:hidden}.nbars .b i{display:block;height:100%;border-radius:6px}
+.nlast{display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;font-size:13px;padding:4px 0;border-top:1px solid var(--line)}.nlast .b{height:9px;background:var(--surface2);border-radius:5px;overflow:hidden}.nlast .b i{display:block;height:100%;background:var(--warn)}
+[data-news]{cursor:pointer}
 .nleg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mut);margin-top:8px}.nleg i{display:inline-block;vertical-align:middle;margin-right:6px;border-radius:3px}
 .nnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.nnext>div{background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px}.nnext b{color:var(--warn)}
 @media (max-width:700px){.nweek .nd{grid-template-columns:1fr auto;gap:6px 10px}.nweek .nd .trk{grid-column:1/-1;grid-row:2}.nweek .nd .evs{text-align:right}.nweek .axis{display:none}.nnext{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -752,6 +764,12 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
      <div class="hint">Contratto: once o unità per 1 lotto. Pip: di quanto si muove il prezzo in 1 pip. Esempi: <b>XAUUSD = 100 · 0,1</b> · <b>EURUSD = 100000 · 0,0001</b> · <b>USDJPY = 100000 · 0,01</b>. Controlla sul tuo broker: alcuni usano contratti diversi. Se il pip manca si usa quello predefinito (per il forex viene stimato).</div>
     </div>
     <div class="card">
+     <h3>Dati delle news <small>candele da MT5, per la scheda di ogni news</small></h3>
+     <p class="mut" style="margin:0 0 10px;font-size:13.5px">In MT5: Visualizza → Simboli → scheda Barre → simbolo, timeframe M5 (o M1) e date → Richiedi → Esporta barre. Poi scegli qui il file .csv: il journal calcola quanti pips ha mosso lo strumento dopo ogni news e salva solo i risultati, non le candele.</p>
+     <label class="btn sm" for="nsFile" style="cursor:pointer">Importa il file di MT5</label><input type="file" id="nsFile" accept=".csv,.txt,text/csv,text/plain" hidden>
+     <div id="nsState" style="margin-top:10px;font-size:13px"></div>
+    </div>
+    <div class="card">
      <h3>Playbook</h3>
      <label class="l" for="sSetups">Setup e conferme (una per riga)</label><textarea id="sSetups" rows="6"></textarea>
      <label class="l" for="sGrid" style="margin-top:12px">Griglia delle conferme (una per riga: titolo | descrizione)</label><textarea id="sGrid" rows="8"></textarea>
@@ -928,6 +946,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
  </div>
 </div></div>
 <datalist id="dlSym"></datalist>
+<div class="nmodal" id="nModal" hidden><div class="npanel" id="nPanel" role="dialog" aria-label="Scheda della news"></div></div>
 <div class="lightbox" id="lb" hidden><img id="lbImg" alt="Screenshot ingrandito"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -1439,6 +1458,60 @@ function dashTiles(d,st,s,all){const bt=S.mode==='bt',n=st.n,f1=v=>v.toFixed(1).
  function progT(k){const r=relOf(k);return`<div class="card dk"><div class="l"><span>Verso i 100 trade</span>${rel(k)}</div><div class="v">${k}<small> / 100</small></div><div class="dprog"><b style="width:${Math.min(100,k)}%"></b><u style="left:10%"></u><u style="left:30%"></u></div><div class="dscl"><span>Probabile da 10</span><span class="mid">Confermato da 30</span></div><div class="w">${k>=100?'Hai superato i 100 trade chiusi.':`Mancano ${100-k} trade a quota 100.`}${k<30?' A 30 i numeri diventano "Confermato".':''}</div></div>`}
 }
 
+
+/* v1.21: scheda della news: cos'è, perché muove l'oro, quanto ha mosso nelle uscite passate (dai dati MT5 importati) */
+const NEWS_INFO={
+ CPI:{n:'CPI · Inflazione USA',who:'BLS (Bureau of Labor Statistics)',what:"L'indice dei prezzi al consumo: di quanto sono cambiati in un mese i prezzi che pagano le famiglie americane. È il dato più seguito sull'inflazione negli USA.",why:"Inflazione <b>più alta</b> del previsto → la Fed può tenere i tassi alti più a lungo → dollaro e rendimenti reali salgono → l'oro, che non paga interessi, tende a <b class=\"loss\">scendere</b>. Inflazione <b>più bassa</b> → si avvicinano i tagli dei tassi → l'oro tende a <b class=\"win\">salire</b>.",src:['BLS · CPI','https://www.bls.gov/cpi/']},
+ NFP:{n:'NFP · Lavoro USA',who:'BLS (Bureau of Labor Statistics)',what:"Il rapporto sull'occupazione (Employment Situation): nuovi posti di lavoro fuori dall'agricoltura, tasso di disoccupazione e salari del mese.",why:"Lavoro <b>più forte</b> del previsto → meno motivi per tagliare i tassi → dollaro su, l'oro tende a <b class=\"loss\">scendere</b>. Dati <b>deboli</b> → tagli più probabili → l'oro tende a <b class=\"win\">salire</b>. Contano anche i salari, che spingono l'inflazione.",src:['BLS · Employment Situation','https://www.bls.gov/news.release/empsit.toc.htm']},
+ PCE:{n:'PCE · Inflazione della Fed',who:'BEA (Bureau of Economic Analysis)',what:"Il rapporto su redditi e spese delle famiglie (Personal Income and Outlays). Contiene l'indice dei prezzi PCE, la misura di inflazione su cui la Fed fissa il suo obiettivo del 2%.",why:"Stesso meccanismo del CPI: inflazione <b>più alta</b> del previsto → l'oro tende a <b class=\"loss\">scendere</b>; <b>più bassa</b> → tende a <b class=\"win\">salire</b>.",src:['BEA · PCE Price Index','https://www.bea.gov/data/personal-consumption-expenditures-price-index']},
+ FOMC:{n:'FOMC · Tassi della Fed',who:'Federal Reserve',what:"La riunione in cui la Fed decide i tassi di interesse USA. Il comunicato esce alle 14:00 di New York (di solito le 20:00 in Italia), mezz'ora dopo inizia la conferenza stampa del presidente.",why:"Tassi <b>più alti</b> o toni più duri del previsto → dollaro e rendimenti reali su → l'oro tende a <b class=\"loss\">scendere</b>. Tagli o toni più morbidi → l'oro tende a <b class=\"win\">salire</b>. Spesso il prezzo si muove due volte: al comunicato e durante la conferenza.",src:['Federal Reserve · FOMC','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm']}};
+const NWIN=[[15,'15 min'],[30,'30 min'],[60,'1 h'],[240,'4 h'],['eod','fine giornata']];
+const nwLab=w=>(NWIN.find(x=>x[0]===w)||[0,w])[1];
+function nwSel(){try{const a=JSON.parse(lsGet('ej21_nw')||'null');if(Array.isArray(a)&&a.length)return a}catch(e){}const m=TFS[tfOf(settings())]||60,o=[15,30,60,240];const i=Math.max(0,o.findIndex(x=>x>=m));return i<o.length-1?[o[i],o[i+1]]:[240,'eod']}
+const medA=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
+const nsDoc=sym=>S.docs['nstats_'+String(sym||'XAUUSD').toUpperCase()];
+const euDst=ms=>{const d=new Date(ms),y=d.getUTCFullYear(),ls=mo=>{const x=new Date(Date.UTC(y,mo+1,0));return Date.UTC(y,mo,x.getUTCDate()-x.getUTCDay(),1)};return ms>=ls(2)&&ms<ls(9)};
+const etOff=ms=>{const d=new Date(ms);return usDst(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())?-4:-5};
+const TZC={ny7:{l:'GMT+2/+3 (ora di chiusura di New York)',o:ms=>etOff(ms)+7},eu2:{l:'GMT+2/+3 (ora legale europea)',o:ms=>euDst(ms)?3:2},eu1:{l:'ora italiana',o:ms=>euDst(ms)?2:1},utc:{l:'UTC',o:()=>0},f2:{l:'GMT+2 fisso',o:()=>2},f3:{l:'GMT+3 fisso',o:()=>3}};
+function nsCompute(text,sym){const L=text.split(/\r?\n/),B=[];for(const ln of L){const c=ln.trim().split(/[\t,;]/);if(c.length<5||!/^\d{4}[.\-/]\d{2}[.\-/]\d{2}$/.test(c[0]))continue;const[y,m,d]=c[0].split(/[.\-/]/).map(Number),[hh,mi]=(c[1]||'0:0').split(':').map(Number),h=+c[3],l=+c[4];if(!isFinite(h)||!isFinite(l))continue;B.push([Date.UTC(y,m-1,d,hh,mi),h,l])}
+ if(B.length<500)throw new Error('Nel file non ho trovato abbastanza candele: serve l\'export "Barre" di MT5');
+ B.sort((a,b)=>a[0]-b[0]);const step=medA(B.slice(1,400).map((x,i)=>x[0]-B[i][0]));if(step>15*6e4)throw new Error('Servono candele M1 o M5 (il file sembra di un timeframe più alto)');
+ const mk=tz=>{const M=new Map();for(const[t,h,l]of B){const u=t-TZC[tz].o(t)*36e5;M.set(u,[h,l])}return M};
+ const from=B[0][0]-3*36e5,to=B[B.length-1][0],EV=NEWS_EV.filter(e=>e.t>=from&&e.t<=to);if(EV.length<3)throw new Error('Il periodo del file non contiene abbastanza news');
+ const rng=(M,a,b)=>{let hi=-Infinity,lo=Infinity,n=0;for(let t=a;t<b;t+=step){const x=M.get(t);if(x){n++;if(x[0]>hi)hi=x[0];if(x[1]<lo)lo=x[1]}}return n?hi-lo:null};
+ let best=null;for(const tz in TZC){const M=mk(tz),v=medA(EV.map(e=>rng(M,e.t,e.t+step)));if(v!=null&&(!best||v>best.v))best={tz,v,M}}
+ const M=best.M,eod=t=>{const d=new Date(t),off=etOff(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),17-off,0)};
+ const win=(a,w)=>rng(M,a,w==='eod'?Math.max(a+step,eod(a)):a+w*6e4);
+ const ev=EV.map(e=>({k:e.k,ds:e.ds,t:e.t,r:Object.fromEntries(NWIN.map(([w])=>[w,win(e.t,w)]))})).filter(e=>e.r[15]!=null);
+ const evDays=new Set(NEWS_EV.map(e=>e.ds)),base={};
+ for(const[hh,mm]of[[8,30],[14,0]]){const A=Object.fromEntries(NWIN.map(([w])=>[w,[]]));for(let d=new Date(from);d.getTime()<=to;d.setUTCDate(d.getUTCDate()+1)){const wd=d.getUTCDay();if(wd===0||wd===6)continue;const ds=d.toISOString().slice(0,10);if(evDays.has(ds))continue;const y=d.getUTCFullYear(),mo=d.getUTCMonth(),dd=d.getUTCDate(),a=Date.UTC(y,mo,dd,hh+(usDst(y,mo,dd)?4:5),mm);NWIN.forEach(([w])=>{const v=win(a,w);if(v!=null)A[w].push(v)})}
+  base[pad(hh)+':'+pad(mm)]=Object.fromEntries(NWIN.map(([w])=>[w,medA(A[w])]))}
+ return{type:'newsstats',sym,src:'MT5',tz:best.tz,tzl:TZC[best.tz].l,bars:B.length,stepMin:step/6e4,from:new Date(B[0][0]).toISOString().slice(0,10),to:new Date(to).toISOString().slice(0,10),ev,base,updated:Date.now()}}
+function nsImpact(doc,k){if(!doc)return null;const E=doc.ev.filter(e=>e.k===k),b=doc.base[k==='FOMC'?'14:00':'08:30'];if(E.length<3||!b||!b[60])return null;const r=medA(E.map(e=>e.r[60]))/b[60];return{r,c:r>=1.8?'hi':r>=1.3?'md':'lo',l:r>=1.8?'Impatto alto':r>=1.3?'Impatto medio':'Impatto basso'}}
+function stopTyp(sym){const s=settings('live'),p=pipOf(sym,s),a=trades('live').filter(t=>(t.status||'closed')==='closed'&&String(t.sym||'').toUpperCase()===sym&&t.entry!=null&&t.sl!=null).map(t=>Math.abs(t.entry-t.sl)/p);return a.length>=3?medA(a):null}
+function openNews(k,ds){const I=NEWS_INFO[k];if(!I)return;S.nOpen={k,ds};const sym=(instruments(settings())[0]||{}).sym||'XAUUSD',doc=nsDoc(sym),s=settings(),pip=pipOf(sym,s),e=NEWS_EV.find(x=>x.k===k&&x.ds===ds)||NEWS_EV.find(x=>x.k===k&&x.t>Date.now()),imp=nsImpact(doc,k),sel=nwSel();
+ const E=doc?doc.ev.filter(x=>x.k===k).sort((a,b)=>b.t-a.t):[],bk=k==='FOMC'?'14:00':'08:30',pp=v=>v==null?'–':Math.round(v/pip).toLocaleString('it-IT');
+ let stats='';if(!doc)stats=`<p class="mut" style="font-size:13.5px">Per vedere quanto si muove ${esc(sym)} dopo questa news importa le candele da MT5 in <b>Impostazioni → Dati delle news</b>.</p>`;
+ else if(E.length<3)stats=`<p class="mut" style="font-size:13.5px">Nei dati importati ci sono meno di 3 uscite di ${k}: troppo poche per una statistica.</p>`;
+ else{const w0=sel[0],mE=medA(E.map(x=>x.r[w0])),mB=doc.base[bk]&&doc.base[bk][w0],st=stopTyp(sym),mx=Math.max(mE||0,mB||0,st?st*pip:0)||1;
+  stats=`<div class="chips">${NWIN.map(([w,l])=>`<span class="chip ${sel.includes(w)?'on':''}" role="button" tabindex="0" data-nwin="${w}">${l}</span>`).join('')}</div>
+  <div class="nstat">${sel.map(w=>{const a=E.map(x=>x.r[w]).filter(x=>x!=null);return`<div><span>IN ${esc(nwLab(w)).toUpperCase()}</span><b>${pp(medA(a))} pips</b><small>mediana · massimo ${pp(Math.max(...a))}</small></div>`}).join('')}</div>
+  <div class="nbars"><span>${k}, ${esc(nwLab(w0))}</span><div class="b"><i style="width:${(mE/mx*100).toFixed(1)}%;background:var(--loss)"></i></div>
+  ${mB?`<span class="mut">Un giorno normale alla stessa ora</span><div class="b"><i style="width:${(mB/mx*100).toFixed(1)}%;background:var(--faint)"></i></div>`:''}
+  ${st?`<span class="mut">Il tuo stop tipico (mediana dei trade Live)</span><div class="b"><i style="width:${(st*pip/mx*100).toFixed(1)}%;background:var(--acc)"></i></div>`:''}</div>
+  <p style="margin-top:10px">${mB?`In ${esc(nwLab(w0))} il ${k} muove di solito <b>${(mE/mB).toFixed(1).replace('.',',')} volte</b> un giorno normale`:''}${st?`${mB?' e ':`In ${esc(nwLab(w0))} il ${k} muove di solito `}<b>${(mE/(st*pip)).toFixed(1).replace('.',',')} volte il tuo stop</b>`:''}${mB||st?'.':''} <span class="rbadge ${E.length>=30?'c':E.length>=10?'p':''}">${relOf(E.length)}</span></p>`}
+ const last=E.slice(0,8),lw=sel[0],lmx=Math.max(...last.map(x=>x.r[lw]||0))||1;
+ $('nPanel').innerHTML=`<div class="nh"><div><span class="mut" style="font-size:13px;font-weight:600">${e?esc(evDay(e))+' · '+evTime(e)+' · ':''}${esc(I.who)}</span><h2>${esc(I.n)}</h2>${imp?`<span class="nimp ${imp.c}" style="display:inline-block;margin-top:8px">${imp.l} su ${esc(sym)} · dai tuoi dati</span>`:''}</div><button class="btn sm" data-nclose aria-label="Chiudi">✕</button></div>
+ <div class="card"><div class="k">COS'È</div><p>${esc(I.what)}</p></div>
+ <div class="card"><div class="k">PERCHÉ MUOVE L'ORO · DI SOLITO</div><p>${I.why}</p><p class="mut" style="font-size:12.5px;margin-top:8px">È una tendenza, non una regola: conta la differenza tra il dato e le attese, e dal 2022 il legame tra tassi reali e oro è stato più debole del solito. Fonti: <a href="${I.src[1]}" target="_blank" rel="noopener">${esc(I.src[0])}</a> · <a href="https://www.banque-france.fr/en/publications-and-statistics/publications/how-can-we-account-increase-price-gold" target="_blank" rel="noopener">Banque de France, 2024</a></p></div>
+ <div class="card"><div class="k" style="display:flex;justify-content:space-between;gap:8px"><span>QUANTO HA MOSSO ${esc(sym)}</span>${doc?`<span style="font-weight:600;letter-spacing:0">${E.length} uscite · dati MT5</span>`:''}</div>${stats}</div>
+ ${last.length?`<div class="card"><div class="k">LE ULTIME USCITE · ${esc(nwLab(lw)).toUpperCase()}</div>${last.map(x=>`<div class="nlast"><span>${new Date(x.t).toLocaleDateString('it-IT')}</span><div class="b"><i style="width:${((x.r[lw]||0)/lmx*100).toFixed(1)}%"></i></div><span style="text-align:right">${pp(x.r[lw])}</span></div>`).join('')}</div>`:''}
+ ${doc?`<p class="hint" style="margin:0">Pips dal massimo al minimo dopo l'uscita, candele ${doc.stepMin===1?'M1':'M5'} di MT5 dal ${new Date(doc.from+'T12:00').toLocaleDateString('it-IT')} al ${new Date(doc.to+'T12:00').toLocaleDateString('it-IT')}. "Giorno normale" = stessa ora nei giorni senza news.</p>`:''}`;
+ $('nModal').hidden=false}
+function closeNews(){$('nModal').hidden=true;S.nOpen=null}
+async function importNews(f){const st=$('nsState');try{st.textContent='Leggo il file…';const txt=await f.text(),m=/^([A-Z0-9.]{3,12})_/i.exec(f.name||''),sym=(m?m[1]:(instruments(settings())[0]||{}).sym||'XAUUSD').toUpperCase().replace(/\..*$/,'');
+ await new Promise(r=>setTimeout(r,30));const doc=nsCompute(txt,sym);put('nstats_'+sym,doc);toast('Dati delle news importati: '+doc.ev.length+' uscite');renderNsSet()}catch(e){st.textContent='';toast(e.message||'File non valido',1)}}
+function renderNsSet(){const el=$('nsState');if(!el)return;const D=Object.values(S.docs).filter(d=>d&&d.type==='newsstats');el.innerHTML=D.length?D.map(d=>`<div style="background:var(--surface2);border-radius:10px;padding:8px 11px;margin-top:6px;line-height:1.5"><b>${esc(d.sym)}</b> · ${d.ev.length} uscite · dal ${new Date(d.from+'T12:00').toLocaleDateString('it-IT')} al ${new Date(d.to+'T12:00').toLocaleDateString('it-IT')} · ora del server ${esc(d.tzl)}</div>`).join(''):'<span class="mut">Nessun dato importato.</span>'}
 /* v1.20: avviso delle news in base all'ora di adesso, calendario della settimana */
 const fmtGap=ms=>{const m=Math.round(Math.abs(ms)/6e4);if(m<60)return m+(m===1?' minuto':' minuti');const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r:'')};
 const dayMs=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
@@ -1446,21 +1519,21 @@ function newsAlert(now,hz){const t0=dayMs(now),today=NEWS_EV.filter(e=>e.t>=t0&&
  const ic=c=>`<span class="ic">${c}</span>`;
  if(!today.length){if(!next||hz)return'';return`<div class="nalert info">${ic('i')}<div><b>Oggi nessuna news ad alto impatto</b><span class="t">Prossima: ${esc(next.k)} ${esc(evDay(next))} alle ${evTime(next)}.</span></div></div>`}
  const e=today.find(x=>x.t>=now-36e5)||today[today.length-1],d=e.t-now,names=today.map(x=>x.k+' '+evTime(x)).join(' · ');
- if(d>36e5)return`<div class="nalert warn">${ic('!')}<div><b>Oggi ${esc(e.k)} alle ${evTime(e)} · tra ${fmtGap(d)}</b><span class="t">News ad alto impatto: un trade aperto in quel momento potrebbe essere rischioso.${today.length>1?' Oggi: '+esc(names)+'.':''}</span></div></div>`;
- if(d>=-36e5)return`<div class="nalert hot">${ic('!')}<div><b>${esc(e.k)} ${d>0?'tra '+fmtGap(d):d>-6e4?'adesso':'uscito '+fmtGap(d)+' fa'} · ${evTime(e)}</b><span class="t">${d>0?'Sta per uscire una news ad alto impatto: un trade aperto adesso potrebbe essere rischioso.':'Il prezzo può muoversi molto nell’ora dopo la news.'}</span></div></div>`;
+ if(d>36e5)return`<div class="nalert warn" data-news="${e.k}|${e.ds}" role="button" tabindex="0">${ic('!')}<div><b>Oggi ${esc(e.k)} alle ${evTime(e)} · tra ${fmtGap(d)}</b><span class="t">News ad alto impatto: un trade aperto in quel momento potrebbe essere rischioso.${today.length>1?' Oggi: '+esc(names)+'.':''}</span></div></div>`;
+ if(d>=-36e5)return`<div class="nalert hot" data-news="${e.k}|${e.ds}" role="button" tabindex="0">${ic('!')}<div><b>${esc(e.k)} ${d>0?'tra '+fmtGap(d):d>-6e4?'adesso':'uscito '+fmtGap(d)+' fa'} · ${evTime(e)}</b><span class="t">${d>0?'Sta per uscire una news ad alto impatto: un trade aperto adesso potrebbe essere rischioso.':'Il prezzo può muoversi molto nell’ora dopo la news.'}</span></div></div>`;
  return hz?'':`<div class="nalert past">${ic('✓')}<div><b>${esc(e.k)} uscito alle ${evTime(e)}</b><span class="t">${next?'Prossima: '+esc(next.k)+' '+esc(evDay(next))+' alle '+evTime(next)+'.':''}</span></div></div>`}
 function renderNews(){const box=$('newsBox'),wk=$('newsWeek');if(!box||!wk)return;const now=Date.now();box.innerHTML=newsAlert(now);
  const m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7)+7*(S.nwOff||0));const a=m.getTime(),t0=dayMs(now);
  const rows=[0,1,2,3,4,5,6].map(i=>{const d=new Date(a);d.setDate(d.getDate()+i);const ds=d.getTime(),de=ds+864e5,ev=NEWS_EV.filter(e=>e.t>=ds&&e.t<de),pc=x=>((x-ds)/864e5*100).toFixed(2),we=i>4;
-  const isT=ds===t0;return`<div class="nd ${isT?'today':ev.length?'has':''} ${we?'we':''}"><b>${d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})}${isT?' · oggi':''}</b><div class="trk" ${we?'style="opacity:.45"':''}>${ev.map(e=>`<span class="rz" style="left:${pc(Math.max(ds,e.t-36e5))}%;width:${(Math.min(de,e.t+36e5)-Math.max(ds,e.t-36e5))/864e5*100}%"></span><span class="ev" style="left:${pc(e.t)}%" title="${esc(e.k)} ${evTime(e)}"></span>`).join('')}${isT?`<span class="now" style="left:${pc(now)}%"></span>`:''}</div>
-  <span class="evs">${ev.length?ev.map(e=>`<b>${esc(e.k)} · ${evTime(e)}</b>${isT?` <span class="mut">${e.t>now?'tra '+fmtGap(e.t-now):'uscito'}</span>`:''}`).join('<br>'):we?'mercato chiuso':'<span class="mut">—</span>'}</span></div>`}).join('');
+  const isT=ds===t0;return`<div class="nd ${isT?'today':ev.length?'has':''} ${we?'we':''}"><b>${d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})}${isT?' · oggi':''}</b><div class="trk" ${we?'style="opacity:.45"':''}>${ev.map(e=>`<span class="rz" style="left:${pc(Math.max(ds,e.t-36e5))}%;width:${(Math.min(de,e.t+36e5)-Math.max(ds,e.t-36e5))/864e5*100}%"></span><span class="ev" style="left:${pc(e.t)}%" title="${esc(e.k)} ${evTime(e)}" data-news="${e.k}|${e.ds}"></span>`).join('')}${isT?`<span class="now" style="left:${pc(now)}%"></span>`:''}</div>
+  <span class="evs">${ev.length?ev.map(e=>`<b data-news="${e.k}|${e.ds}" role="button" tabindex="0">${esc(e.k)} · ${evTime(e)}</b>${isT?` <span class="mut">${e.t>now?'tra '+fmtGap(e.t-now):'uscito'}</span>`:''}`).join('<br>'):we?'mercato chiuso':'<span class="mut">—</span>'}</span></div>`}).join('');
  const end=new Date(a);end.setDate(end.getDate()+6);const lab=`${new Date(a).toLocaleDateString('it-IT',{day:'numeric',month:'short'})} – ${end.toLocaleDateString('it-IT',{day:'numeric',month:'short'})}`;
  const nx=NEWS_EV.filter(e=>e.t>now).slice(0,4),pceGap=!NEWS_EV.some(e=>e.k==='PCE'&&e.t>now);
  wk.innerHTML=`<div class="card nweek" style="margin-bottom:14px"><h3><span>News della settimana <small>FOMC, CPI, NFP e PCE · ora italiana</small></span><span style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-nw="-1" aria-label="Settimana precedente">‹</button><small class="nwl">${lab}</small><button class="btn sm" data-nw="1" aria-label="Settimana successiva">›</button>${S.nwOff?'<button class="btn sm" data-nw="0">Oggi</button>':''}</span></h3>
   <div class="nd" style="padding-bottom:0"><span></span><div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><span></span></div>${rows}
   <div class="nleg"><span><i style="width:4px;height:12px;background:var(--warn)"></i>News ad alto impatto</span><span><i style="width:20px;height:10px;background:rgba(242,194,107,.35)"></i>Da 1 ora prima a 1 ora dopo</span><span><i style="width:2px;height:12px;background:var(--acc)"></i>Adesso</span></div>
-  ${nx.length?`<div class="sub2">In arrivo</div><div class="nnext">${nx.map(e=>`<div><b>${esc(e.k)}</b><span>${esc(evDay(e))} · ${evTime(e)}</span><span class="mut">${dayMs(e.t)===t0?'oggi':'tra '+Math.round((dayMs(e.t)-t0)/864e5)+' giorni'}${e.k==='FOMC'?' · conferenza 30 min dopo':''}</span></div>`).join('')}</div>`:''}
-  <p class="hint" style="margin:10px 0 0">Date ufficiali di Fed, BLS e BEA.${pceGap?' Le date PCE del 2027 si aggiungono quando la BEA le pubblica.':''}</p></div>`}
+  ${nx.length?`<div class="sub2">In arrivo</div><div class="nnext">${nx.map(e=>`<div data-news="${e.k}|${e.ds}" role="button" tabindex="0"><b>${esc(e.k)}</b><span>${esc(evDay(e))} · ${evTime(e)}</span><span class="mut">${dayMs(e.t)===t0?'oggi':'tra '+Math.round((dayMs(e.t)-t0)/864e5)+' giorni'}${e.k==='FOMC'?' · conferenza 30 min dopo':''}</span></div>`).join('')}</div>`:''}
+  <p class="hint" style="margin:10px 0 0">Tocca una news per sapere cos'è e quanto ha mosso l'oro le volte scorse. Date ufficiali di Fed, BLS e BEA.${pceGap?' Le date PCE del 2027 si aggiungono quando la BEA le pubblica.':''}</p></div>`}
 setInterval(()=>{if(S.page==='dashboard'&&!document.hidden){const b=$('newsBox');if(b)b.innerHTML=newsAlert(Date.now())}},60000);
 function renderDash(d,st,s,all){
  renderNews();renderDay();renderLimits();
@@ -1790,7 +1863,7 @@ function calcToTrade(){const s=settings(),total=P($('c_total').value),e=P($('c_e
  newTrade({status:'plan',sym:$('c_sym').value,entry:e,sl:sl,lots:total,dir:e!=null&&sl!=null&&sl>e?'Short':'Long',targets:C.prs.map(x=>({p:x.p,pct:x.pct,st:'wait'}))})}
 
 /* ---------- impostazioni ---------- */
-function fillSettings(){renderAccSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
+function fillSettings(){renderAccSet();renderNsSet();const s=rawSettings();if(document.activeElement!==$('sMantra'))$('sMantra').value=myQuotes().join('\n');$('sCap').value=px(s.capital);$('sCcy').value=s.ccy;$('sFx').value=px(s.fx);$('sRisk').value=px(s.risk);$('sDaily').value=px(s.daily);$('sVer').value=s.version;$('sStep').value=px(s.step);$('sBase').value=s.base||'saldo';$('sInst').value=s.instruments;$('sSetups').value=s.setups;$('sRules').value=s.rules;$('sGrid').value=s.grid;$('sGridMin').value=gridMinOf(s);$('sSleep').value=px(s.sleepMin);$('sPip').value=px(s.pipSize);$('sTargets').value=s.targetTypes;$('sTf').value=tfOf(s);$('setModeLbl').textContent=S.mode==='live'?'Live':'Backtest';drawNameFix()}
 /* v1.15: Report Live, scheda "Conti": confronto fianco a fianco */
 function rOnAcc(t,a){if(a.id===primOf(t))return t.r;if(t.adiff&&t.adiff[a.id]&&t.apnl&&t.apnl[a.id]!=null&&riskAmt(a))return+(t.apnl[a.id]/riskAmt(a)).toFixed(3);return t.r}
 function renderAccCmp(){const el=$('rAcc'),T=rawTrades('live').filter(t=>(t.status||'closed')==='closed'&&t.r!=null),A=accounts().filter(a=>T.some(t=>acctsOf(t).includes(a.id))&&(!a.archived||true));
@@ -2245,6 +2318,9 @@ document.addEventListener('click',e=>{const t=e.target;
  const dd=t.closest('[data-day]');if(dd){S.F.period='custom';S.F.from=S.F.to=dd.dataset.day;saveF();S.statusF='closed';go('trade');return}
  const cl=t.closest('[data-cal]');if(cl){S.calDate.setMonth(S.calDate.getMonth()+ +cl.dataset.cal);render();return}
  const sf=t.closest('#statusFilter button');if(sf){S.statusF=sf.dataset.v;render();return}
+ const nwn=t.closest('[data-news]');if(nwn){const[k,ds]=nwn.dataset.news.split('|');openNews(k,ds);return}
+ if(t.closest('[data-nclose]')||t.id==='nModal'){closeNews();return}
+ const nwi=t.closest('[data-nwin]');if(nwi){const v=nwi.dataset.nwin,w=v==='eod'?v:+v;let a=nwSel();a=a.includes(w)?a.filter(x=>x!==w):[...a,w].sort((x,y)=>(NWIN.findIndex(z=>z[0]===x))-(NWIN.findIndex(z=>z[0]===y)));if(a.length){lsSet('ej21_nw',JSON.stringify(a));openNews(S.nOpen.k,S.nOpen.ds)}return}
  const nwb=t.closest('[data-nw]');if(nwb){const v=+nwb.dataset.nw;S.nwOff=v?(S.nwOff||0)+v:0;renderNews();return}
  const tv=t.closest('[data-tfv]');if(tv){const on=tv.classList.contains('on');$$('.chip',tv.parentNode).forEach(x=>x.classList.remove('on'));if(!on)tv.classList.add('on');return}
  const rv=t.closest('[data-rv]');if(rv){const k=rv.dataset.rv;const tfc=$$(`[data-rvtf="${k}"] .chip.on`)[0];put('rv_'+S.mode+'_'+k,{type:'review',mode:S.mode,week:k,good:$('rg_'+k).value,improve:$('ri_'+k).value,goal:$('ro_'+k).value,tfOk:tfc?tfc.dataset.tfv:'',tfNote:$('rt_'+k).value,updated:Date.now()});rv.blur();toast('Review salvata');return}
@@ -2281,7 +2357,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const di=t.closest('[data-delimg]');if(di){cur.imgs.splice(+di.dataset.delimg,1);drawShots();return}
  if(t.id==='useEst'){cur.gross=+t.dataset.v;$('f_gross').value=px(cur.gross);calc();return}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('lb').hidden)$('lb').hidden=true;else if(!$('drawerWrap').hidden)closeDrawer()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('nModal').hidden)closeNews();else if(!$('lb').hidden)$('lb').hidden=true;else if(!$('drawerWrap').hidden)closeDrawer()}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.chip,.gitem,.mg')){e.preventDefault();e.target.click()}});
 
 /* conti (v1.8) */
@@ -2327,6 +2403,7 @@ $('dayBox').addEventListener('input',e=>{const el=e.target;if(el.id==='daySleep'
 ['mcRisk','mcN','mcLimit'].forEach(i=>$(i).addEventListener('input',()=>renderMC()));
 $('delTrade').onclick=e=>twoStep(e.currentTarget,'Tocca di nuovo per eliminare',deleteTrade);
 $('fileIn').onchange=e=>{[...e.target.files].forEach(addImage);e.target.value=''};
+$('nsFile').onchange=e=>{const f=e.target.files[0];if(f)importNews(f);e.target.value=''};
 document.addEventListener('paste',e=>{if($('drawerWrap').hidden||$('editPane').hidden)return;const items=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(items.length){e.preventDefault();items.forEach(i=>addImage(i.getAsFile()))}});
 const dr=$('drop');dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('hot')});dr.addEventListener('dragleave',()=>dr.classList.remove('hot'));dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('hot');[...e.dataTransfer.files].forEach(addImage)});
 $('fFrom').addEventListener('change',e=>setF(F=>{F.from=e.target.value}));$('fTo').addEventListener('change',e=>setF(F=>{F.to=e.target.value}));

@@ -3,6 +3,12 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.21 — 16 dicembre 2026 · [`versioni/index-v1.21.html`](versioni/index-v1.21.html)
+- Scheda della news: tocchi una news (avviso, calendario della settimana, "In arrivo") e si apre un pannello laterale con: cos'è, chi la pubblica, perché di solito muove l'oro (con le fonti: BLS, BEA, Fed, Banque de France) e quanto ha mosso lo strumento nelle uscite passate
+- Impatto Alto / Medio / Basso calcolato dai tuoi dati: pips nell'ora dopo la news contro un giorno normale alla stessa ora
+- Finestre a scelta: 15 min, 30 min, 1 h, 4 h, fine giornata (di partenza il timeframe di ingresso e quello superiore; la scelta resta salvata). Mediana e massimo, barre contro un giorno normale e contro il tuo stop tipico, le ultime 8 uscite, con l'etichetta Indizio/Probabile/Confermato
+- Impostazioni → "Dati delle news": importi l'export "Barre" di MT5 (M5 o M1). Il journal trova da solo il fuso del server del broker, calcola le statistiche e salva solo i risultati (documento `nstats_<strumento>`), non le candele. Con altri strumenti basta importare il loro file
+
 ## v1.20 — 16 dicembre 2026 · [`versioni/index-v1.20.html`](versioni/index-v1.20.html)
 - Dashboard, in alto: avviso delle news in base all'ora di adesso. Nessuna news oggi (blu, con la prossima) · più di 1 ora prima (giallo: "Oggi CPI alle 14:30, tra 2 h 25") · da 1 ora prima a 1 ora dopo (corallo, in evidenza) · più di 1 ora dopo (grigio). Si aggiorna da solo ogni minuto
 - Nuova scheda "News della settimana": una riga per giorno su 24 ore con le news, la fascia da 1 ora prima a 1 ora dopo e la linea di adesso; frecce per le altre settimane; "In arrivo" con le prossime 4 news
