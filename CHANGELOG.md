@@ -3,6 +3,15 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.18 — 16 dicembre 2026 · [`versioni/index-v1.18.html`](versioni/index-v1.18.html)
+- Nuovi campi dalle lezioni con il coach. Nel contesto: "Rispetto al trend del timeframe superiore" (A favore · Contro · Non chiaro) e "Il prezzo era in una fase di stallo?" (Sì · No · Non lo so)
+- Uscita in stop o chiusura manuale: domanda "Prima dello stop, c'è stato uno scambio di responsabilità contro?" (Sì · No · Non lo so)
+- Tre errori nuovi: "Stop troppo stretto per usare più lotti", "Non sono uscito nonostante uno scambio di responsabilità contro", "Cercato il contrario prima che il prezzo arrivasse alla controparte"
+- Trade mancato: nuovo motivo "Aspettavo un'altra conferma"; negli Insights il costo dell'attesa in R
+- "Lezione del trade" in una frase, con il tipo (logica, tecnica, comportamentale). Report "Testa e pattern": nuova scheda "Le lezioni dei trade"; Review: le lezioni della settimana
+- Review settimanale: "Il timeframe di ingresso è ancora quello giusto?" (Sì · Da rivedere) con le note sugli altri timeframe
+- Filtri, Report e Confronto: "Timeframe di ingresso" (compare con trade su almeno 2 timeframe, per il test M30), "Trend superiore", "Fase di stallo", "Scambio contro prima dello stop"
+
 ## v1.17 — 14 dicembre 2026 · [`versioni/index-v1.17.html`](versioni/index-v1.17.html)
 - Report, nuova scheda "E se gestivo diverso" (per Live e Backtest separati, dentro i filtri della barra): gli stessi trade rigiocati con altre gestioni dei TP, tutto in R
 - Gestioni a confronto: la tua gestione reale, tutto al TP1, tutto al TP finale, 50% TP1 · 50% TP2 senza breakeven e con breakeven dopo TP1. Tocchi una gestione e la vedi in oro accanto alla tua (in blu) nel grafico cumulato, con una frase in parole e l'etichetta Indizio/Probabile/Confermato. La scelta resta salvata per ogni modalità

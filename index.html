@@ -827,6 +827,7 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
    <div class="sub2" style="margin-top:0">Come è uscito il resto della posizione</div><div class="chips" data-chips="exitType"></div>
    <div class="hint" id="exitHint" style="margin-bottom:12px"></div>
    <div id="afterBox"></div>
+   <div id="xchgBox" hidden><div class="sub2" style="margin-top:0">Prima dello stop, c'è stato uno scambio di responsabilità contro?</div><div class="chips" data-chips="xchg"></div><div class="hint" style="margin:6px 0 12px">Separa lo stop "giusto" da quello in cui c'era un segnale per uscire.</div></div>
    <div class="fg">
     <div><label class="l" for="f_exit">Uscita finale (resto)</label><input id="f_exit" data-f="exit" data-n="1" inputmode="decimal" class="mono" placeholder="prezzo di chiusura"></div>
     <div data-full><label class="l" for="f_mae">MAE · prezzo peggiore <span class="mut">· facoltativo</span></label><input id="f_mae" data-f="mae" data-n="1" inputmode="decimal" class="mono"></div>
@@ -859,6 +860,8 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
 
   <div class="sec half" data-full>
    <h4>Contesto di mercato</h4>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Rispetto al trend del timeframe superiore</div><div class="chips" data-chips="htf"></div></div>
+   <div data-when="plan,open,closed,missed"><div class="sub2">Il prezzo era in una fase di stallo?</div><div class="chips" data-chips="stallo"></div></div>
    <div class="sub2">News nelle ore dopo l'entrata</div><div class="chips" data-chips="news"></div><div class="hint" style="margin:6px 0 4px">C'era una news importante in arrivo mentre il trade poteva essere ancora aperto? "Nessuna" se no.</div>
   </div>
 
@@ -886,8 +889,10 @@ details.more > summary{cursor:pointer;font:700 15px var(--f-display);padding:12p
   </div>
 
   <div class="sec" data-full>
-   <h4>Note</h4>
-   <label class="l" for="f_thesis">Tesi prima di entrare</label>
+   <h4>Lezione e note</h4>
+   <div data-when="closed,missed"><label class="l" for="f_lesson">La lezione del trade, in una frase</label><input id="f_lesson" data-f="lesson" placeholder="Cosa ti porti a casa da questo trade">
+   <div class="sub2">Tipo di lezione</div><div class="chips" data-chips="lessonType"></div></div>
+   <label class="l" for="f_thesis" style="margin-top:12px">Tesi prima di entrare</label>
    <textarea id="f_thesis" data-f="thesis" rows="3" placeholder="Bias sul timeframe superiore, livello, perché questo trade"></textarea>
    <label class="l" for="f_notes" style="margin-top:12px">Com'è andata e lezione imparata</label>
    <textarea id="f_notes" data-f="notes" rows="4" placeholder="Cosa ho fatto bene, cosa farò diversamente"></textarea>
@@ -912,12 +917,13 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 
 const EMO=['Calmo','Concentrato','Fiducioso','Ansioso','Paura','Avidità','FOMO','Revenge','Annoiato','Euforico','Frustrato','Stanco'];
-const MIS=['Entrato prima della conferma','Entrato in ritardo','Inseguito il prezzo, che era già partito','Allargato o spostato lo stop contro di me','Chiuso troppo presto, per paura','Usato più lotti del previsto','Trade fuori dal piano: setup non valido','Trade per rifarmi di una perdita'];
+const MIS=['Entrato prima della conferma','Entrato in ritardo','Inseguito il prezzo, che era già partito','Allargato o spostato lo stop contro di me','Stop troppo stretto per usare più lotti','Non sono uscito nonostante uno scambio di responsabilità contro','Cercato il contrario prima che il prezzo arrivasse alla controparte','Chiuso troppo presto, per paura','Usato più lotti del previsto','Trade fuori dal piano: setup non valido','Trade per rifarmi di una perdita'];
 const MISMAP={'Entrata anticipata':'Entrato prima della conferma','Entrata in ritardo':'Entrato in ritardo','Chasing':'Inseguito il prezzo, che era già partito','Stop spostato':'Allargato o spostato lo stop contro di me','Uscita anticipata':'Chiuso troppo presto, per paura','Size eccessiva':'Usato più lotti del previsto','Fuori piano':'Trade fuori dal piano: setup non valido'};
 const normMis=a=>[...new Set((a||[]).map(x=>MISMAP[x]||x).filter(x=>MIS.includes(x)))];
 const NEWS=['Nessuna','CPI','NFP','FOMC','PCE','Altra news'];
 const GRADE=['A','B','C','D'];
-const MISSWHY=['Pendente non eseguito','Paura','Dubbio sul setup','Non ero al PC','Distrazione','Prezzo scappato','Altro'];
+const HTF=['A favore','Contro','Non chiaro'],STALLO=['Sì, dentro lo stallo','No','Non lo so'],XCHG=['Sì','No','Non lo so'],LTYPE=['Logica','Tecnica','Comportamentale'];/* v1.18: dalle lezioni del coach */
+const MISSWHY=['Pendente non eseguito',"Aspettavo un'altra conferma",'Paura','Dubbio sul setup','Non ero al PC','Distrazione','Prezzo scappato','Altro'];
 const EXITS=['Breakeven','Stop loss','Trailing stop','Chiusura manuale','Tutto sui TP'];
 const MANUAL_EXIT=['Chiusura manuale','Trailing stop'];
 const DAYS=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
@@ -1113,10 +1119,14 @@ function FACT(){const s=settings();return[
  {id:'setup',g:'Setup',l:'Conferme e pattern',fn:t=>setupsOf(t).length?setupsOf(t):null,opts:lines(s.setups)},
  {id:'ttype',g:'Setup',l:'Tipo di target',fn:t=>{const a=[...new Set((t.targets||[]).map(x=>x.type).filter(Boolean))];return a.length?a:null},opts:null},
  {id:'entry',g:'Setup',l:'Ingresso',fn:t=>t.entryType||null,opts:ENTRY},
+ ...(new Set(rawTrades().filter(t=>t.mode===S.mode||(!t.mode&&S.mode==='live')).map(t=>t.tf||'H1')).size>1?[{id:'tf',g:'Setup',l:'Timeframe di ingresso',fn:t=>t.tf||'H1',opts:Object.keys(TFS)}]:[]),
+ {id:'htf',g:'Setup',l:'Trend superiore',fn:t=>t.htf||null,opts:HTF},
+ {id:'stallo',g:'Setup',l:'Fase di stallo',fn:t=>t.stallo||null,opts:STALLO},
  {id:'dir',g:'Setup',l:'Direzione',fn:t=>t.dir||null,opts:['Long','Short']},
  {id:'rules',g:'Esecuzione',l:'Regole',fn:rulesV,opts:['Tutte rispettate','Almeno una saltata']},
  {id:'mis',g:'Esecuzione',l:'Errori',fn:t=>(t.mis||[]).length?t.mis:['Nessun errore'],opts:['Nessun errore',...MIS]},
  {id:'grade',g:'Esecuzione',l:'Voto',fn:t=>t.grade||null,opts:GRADE},
+ {id:'xchg',g:'Esecuzione',l:'Scambio contro prima dello stop',fn:t=>t.xchg||null,opts:XCHG},
  {id:'chk',g:'Testa',l:'Check pre-sessione',fn:chkV,opts:['Giorno conforme','Giorno non conforme','Check non fatto']},
  {id:'emo',g:'Testa',l:'Emozione',fn:t=>t.emo||null,opts:EMO},
  {id:'news',g:'Testa',l:'News',fn:t=>t.news||null,opts:NEWS},
@@ -1488,7 +1498,7 @@ const fewCard=(title,text)=>vcard(title,'none','Pochi dati',0,text);
 function sec(title,sub,body){return`<div class="vsec"><h2>${title}</h2>${sub?`<p class="hint">${sub}</p>`:''}${body}</div>`}
 const strength=x=>Math.abs(x)>=0.7?'molto':Math.abs(x)>=0.3?'nettamente':'un po\'';
 /* ---------- report unificato (v1.5) ---------- */
-const MAPF=['sym','sess','day','grid','setup','ttype','entry','dir','news','chk','emo'];
+const MAPF=['sym','tf','sess','day','grid','setup','htf','stallo','ttype','entry','dir','news','chk','emo'];
 const lc1=x=>/^.[A-Z]/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1);
 const relPill=n=>`<span class="vp rel">${relOf(n)}</span>`;
 function phr(f,v){const lo=v.toLowerCase();switch(f){
@@ -1498,7 +1508,11 @@ function phr(f,v){const lo=v.toLowerCase();switch(f){
  case'setup':return'con '+v;case'ttype':return'con target '+lo;case'entry':return'entrando '+lo;case'dir':return'in '+v;
  case'news':return v==='Nessuna'?'nei giorni senza news':'nei giorni di '+v;
  case'chk':return v==='Giorno conforme'?'nei giorni conformi al check':v==='Giorno non conforme'?'nei giorni non conformi al check':'nei giorni senza check';
- case'emo':return'quando ti senti '+lo;default:return lo}}
+ case'emo':return'quando ti senti '+lo;
+ case'tf':return'con entry '+v;
+ case'htf':return v==='A favore'?'a favore del trend superiore':v==='Contro'?'contro il trend superiore':'con il trend superiore non chiaro';
+ case'stallo':return v==='No'?'fuori dalle fasi di stallo':v==='Non lo so'?'senza sapere se era una fase di stallo':'dentro una fase di stallo';
+ default:return lo}}
 function mapData(d){const facts=FACT().filter(f=>MAPF.includes(f.id)).sort((a,b)=>MAPF.indexOf(a.id)-MAPF.indexOf(b.id)),ov=avgOf(d.map(t=>t.r).filter(x=>x!=null))||0;
  let tn=0,th=0;d.forEach(t=>(t.targets||[]).forEach(x=>{if(x.type&&x.st&&x.st!=='wait'){tn++;if(x.st==='hit')th++}}));const ovH=tn?th/tn:0;
  return{ov,ovH,rows:facts.map(f=>{const items=[];
@@ -1663,7 +1677,8 @@ function renderTips(d,st,s,all){const T=[],add=(c,i,t)=>T.push(`<div class="tip 
  const maeW=d.filter(t=>t.pnl>0&&t.maeR!=null);if(maeW.length>=5){const sorted=maeW.map(t=>t.maeR).sort((a,b)=>a-b),p80=sorted[Math.floor(sorted.length*.8)];add('info','↧',`L'80% dei tuoi trade vincenti è andato contro di te meno di <b>${p80.toFixed(2).replace('.',',')}R</b>. ${p80<.5?'Lo stop forse è più largo del necessario: potresti stringerlo e aumentare il R:R.':'Lo stop sembra dimensionato in modo corretto.'}`)}
  const lr=d.filter(t=>t.pnl<0&&t.mfeR!=null);if(lr.length>=4){const k=lr.filter(t=>t.mfeR>=1).length;if(k/lr.length>=.3)add('bad','↥',`<b>${k} trade persi su ${lr.length}</b> erano arrivati almeno a +1R prima di tornare indietro. Una regola di breakeven o un parziale a 1R li avrebbe salvati.`)}
  const pend=all.filter(t=>t.status==='missed'&&t.missWhy==='Pendente non eseguito');if(pend.length>=2){const pR=pend.reduce((a,t)=>a+(t.missR||0),0);add('info','⌛',`<b>${pend.length}</b> ordini pendenti non eseguiti${pR>0?`, per <b>${fR(pR)}</b> mancati`:''}. Se succede spesso, valuta un'entrata un po' più vicina al prezzo o una parte della size a mercato.`)}
- const missed=all.filter(t=>t.status==='missed'&&t.missWhy!=='Pendente non eseguito');if(missed.length>=2){const mR=missed.reduce((a,t)=>a+(t.missR||0),0);if(mR>0)add('bad','○',`Hai lasciato sul tavolo <b>${fR(mR)}</b> in ${missed.length} trade mancati. Il motivo più frequente: <b>${esc(grp(missed,t=>t.missWhy).sort((a,b)=>b.n-a.n)[0].k)}</b>.`)}
+ const waitC=all.filter(t=>t.status==='missed'&&t.missWhy==="Aspettavo un'altra conferma");if(waitC.length){const wR=waitC.reduce((a,t)=>a+(t.missR||0),0);add(wR>0?'bad':'info','⏳',`<b>${waitC.length}</b> ${waitC.length===1?'trade mancato':'trade mancati'} aspettando un'altra conferma${wR?`: <b>${fR(wR)}</b> ${wR>0?'lasciati sul tavolo':'evitati'}`:''}. È il costo dell'attesa${waitC.some(t=>t.missR==null)?' (conta solo i mancati con i TP segnati)':''}.`)}
+ const missed=all.filter(t=>t.status==='missed'&&t.missWhy!=='Pendente non eseguito'&&t.missWhy!=="Aspettavo un'altra conferma");if(missed.length>=2){const mR=missed.reduce((a,t)=>a+(t.missR||0),0);if(mR>0)add('bad','○',`Hai lasciato sul tavolo <b>${fR(mR)}</b> in ${missed.length} trade mancati. Il motivo più frequente: <b>${esc(grp(missed,t=>t.missWhy).sort((a,b)=>b.n-a.n)[0].k)}</b>.`)}
  const byDay={};d.forEach(t=>byDay[t.date]=(byDay[t.date]||0)+t.pnl);const over=Object.values(byDay).filter(v=>v<-s.capital*s.daily/100).length;if(over)add('bad','⛔',`Hai superato il limite di perdita giornaliera del ${String(s.daily).replace('.',',')}% in <b>${over}</b> ${over>1?'giorni':'giorno'}.`);
  if(S.mode==='live'){const bt=trades('bt').filter(t=>(t.status||'closed')==='closed');if(bt.length>=10){const B=stats(sortT(bt),settings('bt'));add(st.expR<B.expR-.2?'bad':'good','⇄',`Live contro backtest: win rate <b>${st.wr.toFixed(0)}%</b> contro <b>${B.wr.toFixed(0)}%</b>, expectancy <b>${fR(st.expR)}</b> contro <b>${fR(B.expR)}</b>. ${st.expR<B.expR-.2?'Il live rende meno del backtest: il problema è probabilmente nell\'esecuzione o nella psicologia, non nel sistema.':'L\'esecuzione live è coerente con il backtest.'}`)}}
  $('tips').innerHTML=T.join('')}
@@ -1686,6 +1701,9 @@ function renderWeeks(s,all){if($('weeks').contains(document.activeElement))retur
    <div><label class="l" for="ri_${k}">Cosa devo migliorare</label><textarea id="ri_${k}">${esc(rv.improve)}</textarea></div>
    <div><label class="l" for="ro_${k}">Obiettivo per la prossima settimana</label><textarea id="ro_${k}">${esc(rv.goal)}</textarea></div>
   </div>
+  <div class="sub2">Il timeframe di ingresso (${esc(tfOf(s))}) è ancora quello giusto?</div><div class="chips" data-rvtf="${k}">${[['si','Sì'],['rev','Da rivedere']].map(([v,l])=>`<span class="chip ${rv.tfOk===v?'on':''}" role="button" tabindex="0" data-tfv="${v}">${l}</span>`).join('')}</div>
+  <label class="l" for="rt_${k}" style="margin-top:10px">Cosa ho visto sugli altri timeframe</label><textarea id="rt_${k}" rows="2">${esc(rv.tfNote)}</textarea>
+  ${(L=>L.length?`<div class="sub2">Le lezioni della settimana</div><div class="viewlist">${L.map(t=>`<div><span class="pill">${esc(t.lessonType||'Lezione')}</span>${esc(t.lesson)}</div>`).join('')}</div>`:'')(d.filter(t=>(t.lesson||'').trim()))}
   <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn sm pri" data-rv="${k}">Salva review</button></div></div>`}).join('')}
 
 /* ---------- calcolatore lotti ---------- */
@@ -1808,6 +1826,8 @@ function renderHead(d,s){const el=$('rHead'),D=d.filter(t=>t.r!=null),rel=n=>{co
   const mx=Math.max(...B.map(x=>x[1]),1),worst=Math.min(...D.map(t=>t.r)),big=D.filter(t=>t.r>2).length;
   const note=`${worst>=-1.15?'Nessuna perdita oltre −1,15R: lo stop viene rispettato. ':`La perdita peggiore è ${fR(worst)}: oltre lo stop previsto. `}${big?`${big} ${big>1?'trade':'trade'} oltre 2R su ${D.length}.`:'Nessun trade oltre 2R.'}`;
   C.push(card('Distribuzione dei risultati in R',0,`<div class="hdist">${B.map(([l,n,c])=>`<div><span>${n}</span><i style="height:${n/mx*100}%;background:${c};opacity:${n?1:.3}"></i></div>`).join('')}</div><div class="hdl">${B.map(([l])=>`<span>${l}</span>`).join('')}</div>`,note))}
+ {const LS=D.filter(t=>(t.lesson||'').trim()).slice().sort((a,b)=>String(b.in).localeCompare(String(a.in)));if(LS.length){const gl=[...LTYPE,''].map(k=>[k,LS.filter(t=>(t.lessonType||'')===k)]).filter(x=>x[1].length);
+  C.push(card('Le lezioni dei trade',0,gl.map(([k,a])=>`<div class="sub2">${k?esc(k):'Senza tipo'} · ${a.length}</div><div class="viewlist">${a.slice(0,6).map(t=>`<div><span class="mut" style="flex:0 0 auto">${fmtDate(t.in).split(' ').slice(0,2).join(' ')}</span>${esc(t.lesson)}</div>`).join('')}</div>`).join(''),'Le frasi che scrivi nel campo "Lezione del trade", raggruppate come le pillole del case study: logica, tecnica, comportamentale.'))}}
  const L=labState(),names=[...new Set([...lines(s.setups),...D.flatMap(setupsOf)])].filter(x=>D.some(t=>setupsOf(t).includes(x)));L.sel=L.sel.filter(x=>names.includes(x));
  const inSel=t=>{const su=setupsOf(t);return L.logic==='all'?L.sel.every(x=>su.includes(x)):L.sel.some(x=>su.includes(x))};
  const A=L.sel.length?D.filter(inSel):[],Bx=L.sel.length?D.filter(t=>!inSel(t)):[];
@@ -1954,9 +1974,9 @@ function renderView(id){const t0=S.docs[id],t=t0?{...t0,mis:normMis(t0.mis)}:nul
  ${accViewHTML(t,st,s)}${(t.imgs||[]).length?`<div class="sec"><h4>Screenshot</h4><div class="shots">${t.imgs.map(x=>`<figure><img src="${esc(imgSrc(x))}" data-zoom alt="Screenshot del trade"></figure>`).join('')}</div></div>`:''}
  <div class="sec"><h4>Livelli e numeri</h4><div class="kv">${kv('Entrata',px(t.entry))}${kv('Stop loss',px(t.sl))}${tps}${st==='closed'||st==='missed'?kv('Uscita resto'+(t.exitType?' · '+esc(t.exitType.toLowerCase()):''),px(t.exit)):''}${kv('Lotti',px(t.lots))}${kv('Rischio',money(d.risk,s))}${kv('R:R piano',t.rrPlan!=null?'1:'+t.rrPlan.toFixed(2).replace('.',','):'–')}${st==='closed'?kv('MAE',t.maeR!=null?t.maeR.toFixed(2).replace('.',',')+'R':'–')+kv('MFE',t.mfeR!=null?t.mfeR.toFixed(2).replace('.',',')+'R':'–')+kv('Profitto',money(t.gross,s))+kv('Commissioni',money(t.fees||0,s))+kv('Swap',money(t.swap||0,s)):''}</div>
  ${devs.length?`<div class="sub2">Piano contro esecuzione</div>${devs.map(x=>`<div class="dev">${esc(x)}</div>`).join('')}`:(pl&&st==='closed'&&t.plannedAhead?'<div class="dev ok">Eseguito come da piano</div>':'')}</div>
- ${t.gridTot?`<div class="sec"><h4>Griglia delle conferme <span class="score ${t.gridOk?'ok':'no'}">${t.gridScore}/${t.gridTot} · ${t.gridOk?'setup valido':'non valido'}</span></h4><div class="gridlist">${gridOf(s).map((x,i)=>`<div class="gitem ${(t.grid||[]).includes(x.t)?'on':''}" style="cursor:default"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b></div></div>`).join('')}</div></div>`:''}<div class="sec"><h4>Setup e contesto</h4>${chipsV('Pattern',setupsOf(t))}${chipsV('Versione playbook',t.version)}${chipsV('News',t.news)}${t.rulesSet&&t.rulesSet.length?`<div class="sub2">Regole di esecuzione</div><div class="viewlist">${t.rulesSet.map(x=>`<div><span class="${(t.rules||[]).includes(x)?'win':'loss'}">${(t.rules||[]).includes(x)?'✓':'✗'}</span>${esc(x)}</div>`).join('')}${t.autoRiskOk!=null?`<div><span class="${t.autoRiskOk?'win':'loss'}">${t.autoRiskOk?'✓':'✗'}</span>Rischio ${t.autoRiskOk?'entro':'sopra'} il limite</div>`:''}${t.autoStopOk!=null?`<div><span class="${t.autoStopOk?'win':'loss'}">${t.autoStopOk?'✓':'✗'}</span>${t.autoStopOk?'Stop uguale al piano':'Stop spostato rispetto al piano'}</div>`:''}</div>`:''}</div>
- <div class="sec"><h4>Psicologia</h4>${chipsV('Prima del trade',t.emo)}${chipsV('Dopo il trade',t.emo2)}${(t.mis||[]).length?`<div class="sub2">Errori</div><div class="viewlist">${t.mis.map(x=>`<div><span class="loss">✗</span>${esc(x)}</div>`).join('')}</div>`:''}${t.rating?`<div class="sub2">Qualità del setup</div><div class="gold" style="font-size:18px">${'★'.repeat(t.rating)}<span style="color:var(--line2)">${'★'.repeat(5-t.rating)}</span></div>`:''}</div>
- ${t.thesis||t.notes?`<div class="sec"><h4>Note</h4>${t.thesis?`<div class="sub2">Tesi</div><div class="prose">${esc(t.thesis)}</div>`:''}${t.notes?`<div class="sub2">Com'è andata</div><div class="prose">${esc(t.notes)}</div>`:''}</div>`:''}`;}
+ ${t.gridTot?`<div class="sec"><h4>Griglia delle conferme <span class="score ${t.gridOk?'ok':'no'}">${t.gridScore}/${t.gridTot} · ${t.gridOk?'setup valido':'non valido'}</span></h4><div class="gridlist">${gridOf(s).map((x,i)=>`<div class="gitem ${(t.grid||[]).includes(x.t)?'on':''}" style="cursor:default"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b></div></div>`).join('')}</div></div>`:''}<div class="sec"><h4>Setup e contesto</h4>${chipsV('Pattern',setupsOf(t))}${chipsV('Versione playbook',t.version)}${chipsV('Timeframe di ingresso',t.tf)}${chipsV('Trend superiore',t.htf)}${chipsV('Fase di stallo',t.stallo)}${chipsV('News',t.news)}${t.rulesSet&&t.rulesSet.length?`<div class="sub2">Regole di esecuzione</div><div class="viewlist">${t.rulesSet.map(x=>`<div><span class="${(t.rules||[]).includes(x)?'win':'loss'}">${(t.rules||[]).includes(x)?'✓':'✗'}</span>${esc(x)}</div>`).join('')}${t.autoRiskOk!=null?`<div><span class="${t.autoRiskOk?'win':'loss'}">${t.autoRiskOk?'✓':'✗'}</span>Rischio ${t.autoRiskOk?'entro':'sopra'} il limite</div>`:''}${t.autoStopOk!=null?`<div><span class="${t.autoStopOk?'win':'loss'}">${t.autoStopOk?'✓':'✗'}</span>${t.autoStopOk?'Stop uguale al piano':'Stop spostato rispetto al piano'}</div>`:''}</div>`:''}</div>
+ <div class="sec"><h4>Psicologia</h4>${chipsV('Prima del trade',t.emo)}${chipsV('Dopo il trade',t.emo2)}${chipsV('Scambio di responsabilità contro, prima dello stop',t.xchg)}${(t.mis||[]).length?`<div class="sub2">Errori</div><div class="viewlist">${t.mis.map(x=>`<div><span class="loss">✗</span>${esc(x)}</div>`).join('')}</div>`:''}${t.rating?`<div class="sub2">Qualità del setup</div><div class="gold" style="font-size:18px">${'★'.repeat(t.rating)}<span style="color:var(--line2)">${'★'.repeat(5-t.rating)}</span></div>`:''}</div>
+ ${t.lesson?`<div class="sec"><h4>Lezione${t.lessonType?' · '+esc(t.lessonType.toLowerCase()):''}</h4><div class="prose">${esc(t.lesson)}</div></div>`:''}${t.thesis||t.notes?`<div class="sec"><h4>Note</h4>${t.thesis?`<div class="sub2">Tesi</div><div class="prose">${esc(t.thesis)}</div>`:''}${t.notes?`<div class="sub2">Com'è andata</div><div class="prose">${esc(t.notes)}</div>`:''}</div>`:''}`;}
 function openView(id){openViewId=id;$('viewPane').hidden=false;$('editPane').hidden=true;renderView(id);openDrawer();$('drawer').scrollTop=0}
 
 /* ---------- form ---------- */
@@ -2015,9 +2035,10 @@ function openEdit(id,preset,fromDraft){editId=id||null;cur=fromDraft?clone(fromD
  $('viewPane').hidden=true;$('editPane').hidden=false;openDrawer();$('drawer').scrollTop=0}
 function drawChecks(){setTimeout(()=>{drawRuleHint();drawComp()},0);const s=settings(),src={rules:lines(s.rules),mis:MIS};
  $$('#editPane [data-ck]').forEach(c=>{const f=c.dataset.ck,sel=cur[f]||[];c.innerHTML=src[f].map(x=>`<div class="gitem ${sel.includes(x)?'on':''}" role="checkbox" aria-checked="${sel.includes(x)}" tabindex="0" data-ckv="${esc(x)}"><span class="box">✓</span><span class="t">${esc(x)}</span></div>`).join('')})}
-function drawChips(){drawChecks();const s=settings(),src={setups:[...new Set([...lines(s.setups),...cur.setups])],rules:[...new Set([...lines(s.rules),...cur.rules])],mis:MIS,exitType:EXITS,entryType:ENTRY,news:NEWS,emo:EMO,emo2:EMO,grade:GRADE,missWhy:MISSWHY};
+function drawChips(){drawChecks();const s=settings(),src={setups:[...new Set([...lines(s.setups),...cur.setups])],rules:[...new Set([...lines(s.rules),...cur.rules])],mis:MIS,exitType:EXITS,entryType:ENTRY,news:NEWS,emo:EMO,emo2:EMO,grade:GRADE,missWhy:MISSWHY,htf:HTF,stallo:STALLO,xchg:XCHG,lessonType:LTYPE};
  $$('#editPane [data-chips]').forEach(c=>{const f=c.dataset.chips,multi=!!c.dataset.multi,sel=multi?(cur[f]||[]):[cur[f]];c.innerHTML=src[f].map(x=>`<span class="chip ${sel.includes(x)?'on':''}" role="button" tabindex="0" data-c="${esc(x)}">${esc(x)}</span>`).join('')});
- $$('#editPane [data-seg]').forEach(g=>$$('button',g).forEach(b=>b.classList.toggle('on',cur[g.dataset.seg]===b.dataset.v)))}
+ $$('#editPane [data-seg]').forEach(g=>$$('button',g).forEach(b=>b.classList.toggle('on',cur[g.dataset.seg]===b.dataset.v)));
+ const xb=$('xchgBox');if(xb)xb.hidden=!(cur.status==='closed'&&['Stop loss','Chiusura manuale'].includes(cur.exitType))}
 function drawGrid(){const s=settings(),g=gridOf(s),sel=cur.grid||[],min=gridMinOf(s);
  $('grid').innerHTML=g.map((x,i)=>`<div class="gitem ${sel.includes(x.t)?'on':''}" role="checkbox" aria-checked="${sel.includes(x.t)}" tabindex="0" data-g="${esc(x.t)}"><span class="box">✓</span><div><b>${i+1}. ${esc(x.t)}</b>${x.d?`<span class="d">${esc(x.d)}</span>`:''}</div></div>`).join('');
  const sc=g.filter(x=>sel.includes(x.t)).length,el=$('gridScore');el.textContent=`${sc}/${g.length} · ${sc>=min?'setup valido':'non valido'}`;el.className='score '+(sc>=min?'ok':'no')}
@@ -2144,7 +2165,8 @@ document.addEventListener('click',e=>{const t=e.target;
  const dd=t.closest('[data-day]');if(dd){S.F.period='custom';S.F.from=S.F.to=dd.dataset.day;saveF();S.statusF='closed';go('trade');return}
  const cl=t.closest('[data-cal]');if(cl){S.calDate.setMonth(S.calDate.getMonth()+ +cl.dataset.cal);render();return}
  const sf=t.closest('#statusFilter button');if(sf){S.statusF=sf.dataset.v;render();return}
- const rv=t.closest('[data-rv]');if(rv){const k=rv.dataset.rv;put('rv_'+S.mode+'_'+k,{type:'review',mode:S.mode,week:k,good:$('rg_'+k).value,improve:$('ri_'+k).value,goal:$('ro_'+k).value,updated:Date.now()});rv.blur();toast('Review salvata');return}
+ const tv=t.closest('[data-tfv]');if(tv){const on=tv.classList.contains('on');$$('.chip',tv.parentNode).forEach(x=>x.classList.remove('on'));if(!on)tv.classList.add('on');return}
+ const rv=t.closest('[data-rv]');if(rv){const k=rv.dataset.rv;const tfc=$$(`[data-rvtf="${k}"] .chip.on`)[0];put('rv_'+S.mode+'_'+k,{type:'review',mode:S.mode,week:k,good:$('rg_'+k).value,improve:$('ri_'+k).value,goal:$('ro_'+k).value,tfOk:tfc?tfc.dataset.tfv:'',tfNote:$('rt_'+k).value,updated:Date.now()});rv.blur();toast('Review salvata');return}
  const cm=t.closest('[data-cm]');if(cm){C.mode=cm.dataset.cm;const s=settings();$('c_risk').value=C.mode==='pct'?px(s.risk):px(+(balanceOf(s)*s.risk/100).toFixed(2));calcPage(false);return}
  const dp=t.closest('[data-delpr]');if(dp){C.prs.splice(+dp.dataset.delpr,1);if(!C.prs.length)C.prs.push({p:null,pct:100});calcPage(true);return}
  if(t.id==='c_addpr'){C.prs.push({p:null,pct:null});calcPage(true);return}
