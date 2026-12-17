@@ -3,6 +3,10 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.23 — 17 dicembre 2026 · [`versioni/index-v1.23.html`](versioni/index-v1.23.html)
+- "News della settimana" solo da lunedì a venerdì (sabato e domenica tolti); nel weekend mostra già la settimana dopo
+- Feste USA e chiusure 2026–2027 (calendario CME e festività federali): mercato chiuso (Capodanno, Venerdì Santo, Natale), chiusura anticipata e liquidità bassa (MLK, Presidents Day, Memorial Day, Juneteenth, Indipendenza, Labor Day, Thanksgiving e giorno dopo, Vigilia di Natale), banche USA chiuse con mercati aperti (Columbus Day, Veterans Day). Righe a strisce nel calendario, avviso in Dashboard il giorno stesso (e nel form di un trade Live per chiusure e chiusure anticipate), "Prossima festa USA" sotto "In arrivo". Gli orari esatti li dà il broker
+
 ## v1.22 — 16 dicembre 2026 · [`versioni/index-v1.22.html`](versioni/index-v1.22.html)
 - Form del trade riordinato come la vita del trade (e le domande del case study): stato → contesto, prima di entrare (trend superiore, fase di stallo, news) e pattern → griglia → operazione → TP → uscita e gestione → esecuzione (regole ed errori affiancati) → testa (emozioni, qualità, voto) → lezione e note → screenshot
 - Sezioni numerate: il numero conta solo quelle visibili (cambia con stato e modalità Rapido)
