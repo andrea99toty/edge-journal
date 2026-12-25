@@ -3,6 +3,12 @@
 Ogni aggiornamento lascia una copia completa del journal nella cartella [`versioni/`](versioni/), così si può sempre tornare a una versione precedente.
 I dati (trade, impostazioni, screenshot) stanno su Supabase e non cambiano quando si cambia versione del codice.
 
+## v1.24 — 25 dicembre 2026 · [`versioni/index-v1.24.html`](versioni/index-v1.24.html)
+- Trade chiusi sullo stop pieno (Live e Backtest): sotto ogni TP la domanda "Prima che una candela chiudesse con il corpo oltre il tuo livello di stop, il prezzo è arrivato a questo TP?" (Sì · No · Non lo so), nuovo campo `post` sui target. Sostituisce la vecchia domanda "Dopo lo stop, il prezzo è arrivato al TP finale?" quando il trade ha dei TP; le risposte già date restano valide
+- Report: "Stop troppo stretto" e il riquadro "Dopo l'uscita" contano quanti stop arrivano poi al TP1 e quanti al TP finale; il giudizio si basa sul TP1 (con parziale al TP1 e breakeven quei trade sarebbero stati almeno in pari)
+- Vista del trade: "dopo lo stop: arrivato / non arrivato / non so" accanto a ogni TP
+- "E se gestivo diverso" non cambia: con lo stop originale preso, un TP raggiunto dopo non migliora nessuna gestione
+
 ## v1.23 — 17 dicembre 2026 · [`versioni/index-v1.23.html`](versioni/index-v1.23.html)
 - "News della settimana" solo da lunedì a venerdì (sabato e domenica tolti); nel weekend mostra già la settimana dopo
 - Feste USA e chiusure 2026–2027 (calendario CME e festività federali): mercato chiuso (Capodanno, Venerdì Santo, Natale), chiusura anticipata e liquidità bassa (MLK, Presidents Day, Memorial Day, Juneteenth, Indipendenza, Labor Day, Thanksgiving e giorno dopo, Vigilia di Natale), banche USA chiuse con mercati aperti (Columbus Day, Veterans Day). Righe a strisce nel calendario, avviso in Dashboard il giorno stesso (e nel form di un trade Live per chiusure e chiusure anticipate), "Prossima festa USA" sotto "In arrivo". Gli orari esatti li dà il broker
